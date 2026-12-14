@@ -660,8 +660,17 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         float duckGain = 1.0f - juce::jlimit (0.0f, 0.72f, inputEnvelope * autoDuck * 4.5f);
         float finalWetMix = juce::jlimit (0.0f, 1.0f, ambMix + 0.25f * prayerVal) * duckGain;
 
-        outL[s] = (dryL + chorusedL * 0.72f + wetL * finalWetMix * 1.25f) * masterVol;
-        outR[s] = (dryR + chorusedR * 0.72f + wetR * finalWetMix * 1.25f) * masterVol;
+        static float smMasterVol = 0.85f;
+        static float smWetMix    = 0.64f;
+        smMasterVol += 0.002f * (masterVol - smMasterVol);
+        smWetMix    += 0.002f * (finalWetMix - smWetMix);
+
+        float sumL = (dryL + chorusedL * 0.72f + wetL * smWetMix * 1.15f) * smMasterVol;
+        float sumR = (dryR + chorusedR * 0.72f + wetR * smWetMix * 1.15f) * smMasterVol;
+
+        // Warm analog-style soft limiter prevents digital clipping/crackling
+        outL[s] = std::tanh (sumL * 0.90f);
+        outR[s] = std::tanh (sumR * 0.90f);
     }
 
     liveOscAPos.store (lastModPosA, std::memory_order_relaxed);
