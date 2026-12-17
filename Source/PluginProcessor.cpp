@@ -3,6 +3,58 @@
 #include <cmath>
 #include <random>
 
+namespace
+{
+constexpr float kPerformanceGlideSec = 1.0f / 3.0f; // one-pole tau; ~95% settled at 1.0s
+
+inline float smoothstep01 (float x) noexcept
+{
+    x = juce::jlimit (0.0f, 1.0f, x);
+    return x * x * (3.0f - 2.0f * x);
+}
+
+// Soft playing stays present but intimate; the top of the controller opens the instrument.
+inline float expressionLoudness (float x) noexcept
+{
+    return std::pow (juce::jlimit (0.0f, 1.0f, x), 1.35f);
+}
+
+inline float expressionTone (float x) noexcept
+{
+    return std::pow (juce::jlimit (0.0f, 1.0f, x), 0.62f);
+}
+
+inline float expressionShimmer (float x) noexcept
+{
+    return std::pow (juce::jlimit (0.0f, 1.0f, x), 1.70f);
+}
+
+inline float velocityLevel (float v) noexcept
+{
+    return std::pow (juce::jlimit (0.001f, 1.0f, v), 0.68f);
+}
+
+inline float velocityOpen (float v) noexcept
+{
+    return std::pow (juce::jlimit (0.0f, 1.0f, v), 1.50f);
+}
+
+inline float warmSaturate (float x) noexcept
+{
+    const float x2 = x * x;
+    return x - (0.16f * x * x2) / (1.0f + 0.35f * x2);
+}
+
+inline void addConstantPower (float osc, float pan, float gain, float& l, float& r) noexcept
+{
+    const float clamped = juce::jlimit (-1.0f, 1.0f, pan);
+    const float angle = (0.5f + 0.5f * clamped) * juce::MathConstants<float>::halfPi;
+    constexpr float center = 0.70710678f;
+    l += osc * gain * center * std::cos (angle);
+    r += osc * gain * center * std::sin (angle);
+}
+}
+
 HaloEngineAudioProcessor::HaloEngineAudioProcessor()
     : AudioProcessor (BusesProperties()
                         .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
@@ -233,19 +285,23 @@ void HaloEngineAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     dcBlockR.prepare (spec);
     dcBlockL.setType (juce::dsp::StateVariableTPTFilterType::highpass);
     dcBlockR.setType (juce::dsp::StateVariableTPTFilterType::highpass);
-    dcBlockL.setCutoffFrequency (155.0f);
-    dcBlockR.setCutoffFrequency (155.0f);
+    dcBlockL.setCutoffFrequency (32.0f);
+    dcBlockR.setCutoffFrequency (32.0f);
 
     masterGlueLpL.prepare (spec);
     masterGlueLpR.prepare (spec);
     masterGlueLpL.setType (juce::dsp::StateVariableTPTFilterType::lowpass);
     masterGlueLpR.setType (juce::dsp::StateVariableTPTFilterType::lowpass);
-    masterGlueLpL.setCutoffFrequency (11800.0f);
-    masterGlueLpR.setCutoffFrequency (11800.0f);
-    masterGlueLpL.setResonance (0.62f);
-    masterGlueLpR.setResonance (0.62f);
+    masterGlueLpL.setCutoffFrequency (11200.0f);
+    masterGlueLpR.setCutoffFrequency (11200.0f);
+    // 1/sqrt(2) is a Butterworth 12 dB/oct rolloff with no resonant peak.
+    masterGlueLpL.setResonance (0.70710678f);
+    masterGlueLpR.setResonance (0.70710678f);
     analogBodyStateL = 0.0f;
     analogBodyStateR = 0.0f;
+    masterHighStateL = 0.0f;
+    masterHighStateR = 0.0f;
+    oscSideLow = 0.0f;
 
     int chorusSize = static_cast<int> (sampleRate * 0.05) + 16;
     chorusBufL.assign (static_cast<size_t> (chorusSize), 0.0f);
@@ -255,31 +311,30 @@ void HaloEngineAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     organicAir.prepare (sampleRate);
     supermassiveTank.prepare (sampleRate);
 
-    // 60ms-120ms liquid parameter ramps for click-free dragging and preset switching
-    droneLevelSmoothed.reset (sampleRate, 0.09);
+    // Per-sample linear ramps. Long enough that macro moves and preset loads
+    // do not staircase the filter, the tank, or the drone level.
+    droneLevelSmoothed.reset (sampleRate, 0.14);
     droneLevelSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("DRONE_LEVEL"));
-    prayerMacroSmoothed.reset (sampleRate, 2.50);
-    prayerMacroSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("PRAYER_MACRO") > 0.5f ? 1.0f : 0.0f);
-    morphXSmoothed.reset (sampleRate, 0.08);
+    morphXSmoothed.reset (sampleRate, 0.12);
     morphXSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("MORPH_X"));
-    morphYSmoothed.reset (sampleRate, 0.08);
+    morphYSmoothed.reset (sampleRate, 0.16);
     morphYSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("MORPH_Y"));
 
-    masterVolSmoothed.reset (sampleRate, 0.06);
+    masterVolSmoothed.reset (sampleRate, 0.08);
     masterVolSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("MASTER_VOL"));
-    wetMixSmoothed.reset (sampleRate, 0.085);
+    wetMixSmoothed.reset (sampleRate, 0.14);
     wetMixSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("AMBIENCE_MIX"));
-    shimmerSmoothed.reset (sampleRate, 0.09);
+    shimmerSmoothed.reset (sampleRate, 0.14);
     shimmerSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SHIMMER_AMT"));
-    decaySmoothed.reset (sampleRate, 0.10);
+    decaySmoothed.reset (sampleRate, 0.18);
     decaySmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("AMBIENCE_DECAY"));
-    spaceWarpSmoothed.reset (sampleRate, 0.11);
+    spaceWarpSmoothed.reset (sampleRate, 0.16);
     spaceWarpSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SPACE_WARP"));
-    spaceModSmoothed.reset (sampleRate, 0.09);
+    spaceModSmoothed.reset (sampleRate, 0.14);
     spaceModSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SPACE_MOD"));
-    spaceDampSmoothed.reset (sampleRate, 0.09);
+    spaceDampSmoothed.reset (sampleRate, 0.14);
     spaceDampSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SPACE_DAMP"));
-    airNoiseSmoothed.reset (sampleRate, 0.08);
+    airNoiseSmoothed.reset (sampleRate, 0.12);
     airNoiseSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("AIR_NOISE"));
 
     oscAPosSmoothed.reset (sampleRate, 0.07);
@@ -305,6 +360,7 @@ void HaloEngineAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     expressionSmoothed.setCurrentAndTargetValue (expressionTarget);
 
     dronePowerEnv = (*apvts.getRawParameterValue ("DRONE_ON") > 0.5f) ? 1.0f : 0.0f;
+    swellEnv = (*apvts.getRawParameterValue ("PRAYER_MACRO") > 0.5f) ? 1.0f : 0.0f;
 
     detectBuffer.assign (2048, 0.0f);
     detectWritePos = 0;
@@ -347,6 +403,7 @@ void HaloEngineAudioProcessor::updateDroneFrequencies (int keyIndex, bool snapIm
         for (size_t b = 0; b < numDroneBanks; ++b)
         {
             droneBanks[b].freqs = targetFreqs;
+            droneBanks[b].targetFreqs = targetFreqs;
             droneBanks[b].env = (b == 0) ? 1.0f : 0.0f;
             droneBanks[b].targetEnv = (b == 0) ? 1.0f : 0.0f;
         }
@@ -354,7 +411,9 @@ void HaloEngineAudioProcessor::updateDroneFrequencies (int keyIndex, bool snapIm
         return;
     }
 
-    // Fade out all outgoing banks and pick the quietest bank for seamless 900ms crossfade bloom
+    // Retire every bank, then bloom the quietest one at the new pitch.
+    // A near-silent bank takes the new pitch immediately; a bank that is still
+    // audible glides there over the same ~1s exponential used for the crossfade.
     size_t nextBank = 0;
     float lowestEnv = 10.0f;
     for (size_t b = 0; b < numDroneBanks; ++b)
@@ -368,7 +427,9 @@ void HaloEngineAudioProcessor::updateDroneFrequencies (int keyIndex, bool snapIm
     }
 
     activeDroneBank = nextBank;
-    droneBanks[activeDroneBank].freqs = targetFreqs;
+    droneBanks[activeDroneBank].targetFreqs = targetFreqs;
+    if (droneBanks[activeDroneBank].env < 0.02f)
+        droneBanks[activeDroneBank].freqs = targetFreqs;
     droneBanks[activeDroneBank].targetEnv = 1.0f;
 }
 
@@ -458,6 +519,7 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             auto& mv = midiVoices[slot];
             mv.midiNote = note;
             mv.freq = static_cast<float> (440.0 * std::pow (2.0, (note - 69.0) / 12.0));
+            mv.velocity = juce::jlimit (0.001f, 1.0f, msg.getFloatVelocity());
             mv.env1Amp.noteOn();
             mv.env2Mod.noteOn();
         }
@@ -600,7 +662,6 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     }
 
     droneLevelSmoothed.setTargetValue (droneLevel);
-    prayerMacroSmoothed.setTargetValue (prayerOn ? 1.0f : 0.0f);
     morphXSmoothed.setTargetValue (morphX);
     morphYSmoothed.setTargetValue (morphY);
 
@@ -632,15 +693,19 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
 
     const float envAttack      = std::exp (-1.0f / (static_cast<float> (currentSampleRate) * 0.015f));
     const float envRelease     = std::exp (-1.0f / (static_cast<float> (currentSampleRate) * 0.350f));
-    // 900ms exponential envelope/crossfade (~3.2 tau -> 96% bloom/fade at 900ms)
-    const float crossfadeCoeff = 1.0f - std::exp (-1.0f / (static_cast<float> (currentSampleRate) * 0.28f));
-    const float tiltCoeff      = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 200.0f / static_cast<float> (currentSampleRate));
+    // ~1.0s exponential glide: tau = 1/3 s reaches about 95% in one second.
+    const float glideCoeff     = 1.0f - std::exp (-1.0f / (static_cast<float> (currentSampleRate) * kPerformanceGlideSec));
+    const float lowTiltCoeff   = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 180.0f / static_cast<float> (currentSampleRate));
+    const float highTiltCoeff  = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 3400.0f / static_cast<float> (currentSampleRate));
+    const float sideBassCoeff  = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 170.0f / static_cast<float> (currentSampleRate));
     const int chorusBufSize = static_cast<int> (chorusBufL.size());
     const double invSr      = 1.0 / currentSampleRate;
 
     static constexpr std::array<float, unisonCount> unisonOffsets { -1.0f, -0.58f, -0.22f, 0.0f, 0.22f, 0.58f, 1.0f };
-    static constexpr std::array<float, unisonCount> unisonPans    { -0.95f, 0.78f, -0.45f, 0.0f, 0.45f, -0.78f, 0.95f };
-    static constexpr std::array<float, unisonCount> unisonGains   {  0.22f, 0.28f,  0.34f, 0.42f, 0.34f, 0.28f, 0.22f };
+    static constexpr std::array<float, unisonCount> unisonPans    { -0.82f, 0.62f, -0.34f, 0.0f, 0.34f, -0.62f, 0.82f };
+    static constexpr std::array<float, unisonCount> unisonGains   {  0.22f, 0.28f,  0.34f, 0.46f, 0.34f, 0.28f, 0.22f };
+    // Sub and root stay narrow; the upper partials are what bloom outward.
+    static constexpr std::array<float, numVoices> voiceSpread     {  0.18f, 0.42f,  0.62f, 0.82f, 1.00f, 1.12f };
 
     float lastModPosA = oscAPosBase;
     float lastModPosB = oscBPosBase;
@@ -672,14 +737,20 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         else
             inputEnvelope = envRelease * inputEnvelope + (1.0f - envRelease) * absIn;
 
-        float prayerVal   = prayerMacroSmoothed.getNextValue();
         float modWheelVal = modWheelSmoothed.getNextValue();
         float exprVal     = expressionSmoothed.getNextValue();
         float curX        = morphXSmoothed.getNextValue();
-        float curY        = juce::jlimit (0.0f, 1.0f, (morphYSmoothed.getNextValue() + modWheelVal * 0.48f) * (1.0f - 0.55f * prayerVal));
+        const float mwOpen = smoothstep01 (modWheelVal);
+        const float exLoud = expressionLoudness (exprVal);
+        const float exTone = expressionTone (exprVal);
+        const float exShim = expressionShimmer (exprVal);
 
-        dronePowerEnv    += crossfadeCoeff * ((droneActive ? 1.0f : 0.0f) - dronePowerEnv);
-        float dGain       = droneLevelSmoothed.getNextValue() * dronePowerEnv * (1.0f + 0.25f * prayerVal);
+        dronePowerEnv += glideCoeff * ((droneActive ? 1.0f : 0.0f) - dronePowerEnv);
+        swellEnv      += glideCoeff * ((prayerOn ? 1.0f : 0.0f) - swellEnv);
+
+        float curY = juce::jlimit (0.0f, 1.0f, morphYSmoothed.getNextValue() + mwOpen * 0.34f);
+        curY = juce::jlimit (0.0f, 1.0f, curY * (1.0f - 0.46f * swellEnv));
+        float dGain = droneLevelSmoothed.getNextValue() * dronePowerEnv * (1.0f + 0.22f * swellEnv);
 
         float curMasterVol = masterVolSmoothed.getNextValue();
         float curWetBase   = wetMixSmoothed.getNextValue();
@@ -718,11 +789,27 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         for (size_t b = 0; b < numDroneBanks; ++b)
         {
             auto& bank = droneBanks[b];
-            bank.env += crossfadeCoeff * (bank.targetEnv - bank.env);
+            bank.env += glideCoeff * (bank.targetEnv - bank.env);
             if (bank.env < 0.0004f || dGain <= 0.0005f)
                 continue;
 
-            float bankGain = std::pow (juce::jlimit (0.0f, 1.0f, bank.env), 0.72f) * dGain;
+            for (size_t v = 0; v < numVoices; ++v)
+            {
+                const float targetHz = bank.targetFreqs[v];
+                const float currentHz = bank.freqs[v];
+                if (targetHz > 1.0f && currentHz > 1.0f)
+                {
+                    const float ratio = targetHz / currentHz;
+                    if (ratio > 1.0015f || ratio < 0.9985f)
+                        bank.freqs[v] = currentHz * std::exp (glideCoeff * std::log (ratio));
+                }
+                else if (targetHz > 1.0f)
+                {
+                    bank.freqs[v] = targetHz;
+                }
+            }
+
+            const float bankGain = std::sin (juce::jlimit (0.0f, 1.0f, bank.env) * juce::MathConstants<float>::halfPi) * dGain;
             activeEnergy += bankGain * 0.65f;
 
             for (size_t v = 0; v < numVoices; ++v)
@@ -731,7 +818,7 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                 float voiceDrift = std::sin (static_cast<float> (bank.subPhases[v]) * 0.031f + static_cast<float> (v) * 1.17f
                                              + lfo1Val * 0.85f) * (0.0018f + curDetune * 0.0025f);
                 float baseFreq = rawFreq * (1.0f + voiceDrift);
-                float weight = voiceWeights[v] * (v == 0 ? (1.0f + 0.45f * prayerVal) : 1.0f);
+                float weight = voiceWeights[v] * (v == 0 ? (1.0f + 0.40f * swellEnv) : 1.0f);
                 if (weight < 0.001f)
                     continue;
 
@@ -761,14 +848,9 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                     double warpedPhaseA = applySpectralWarp (pA, oscAWarpMode, oscAWarpAmt, sampleB);
                     float sampleA = wavetableBank.lookup (oscATable, effPosA, warpedPhaseA);
 
-                    float combinedOsc = (sampleA * weightA + sampleB * weightB) * 0.65f;
-
-                    float pan = unisonPans[u] * curWidth;
-                    float gL  = unisonGains[u] * (0.5f * (1.0f - pan));
-                    float gR  = unisonGains[u] * (0.5f * (1.0f + pan));
-
-                    voiceL += combinedOsc * gL;
-                    voiceR += combinedOsc * gR;
+                    const float combinedOsc = (sampleA * weightA + sampleB * weightB) * 0.65f;
+                    const float pan = unisonPans[u] * curWidth * voiceSpread[v];
+                    addConstantPower (combinedOsc, pan, unisonGains[u], voiceL, voiceR);
                 }
 
                 synthL += voiceL * weight * bankGain;
@@ -785,7 +867,10 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             float shapedEnv = mv.env1Amp.process (attackSec, 0.35f, 1.0f, releaseSec);
             float modEnvVal = mv.env2Mod.process (env2Att, env2Dec, env2Sus, env2Rel);
             maxEnv2Mod = juce::jmax (maxEnv2Mod, modEnvVal);
-            activeEnergy += shapedEnv * 0.45f;
+            const float velAmp  = velocityLevel (mv.velocity);
+            const float velOpen = velocityOpen (mv.velocity);
+            const float localWeightB = weightB * (0.36f + 0.64f * velOpen);
+            activeEnergy += shapedEnv * velAmp * 0.45f;
 
             double subDt = (mv.freq * 0.5) * invSr;
             mv.subPhase += subDt;
@@ -812,29 +897,46 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                 double warpedPhaseA = applySpectralWarp (pA, oscAWarpMode, oscAWarpAmt, sampleB);
                 float sampleA = wavetableBank.lookup (oscATable, effPosA, warpedPhaseA);
 
-                float combinedOsc = (sampleA * weightA + sampleB * weightB) * 0.65f;
-
-                float pan = unisonPans[u] * curWidth;
-                mL += combinedOsc * unisonGains[u] * (0.5f * (1.0f - pan));
-                mR += combinedOsc * unisonGains[u] * (0.5f * (1.0f + pan));
+                const float combinedOsc = (sampleA * weightA + sampleB * localWeightB) * 0.65f;
+                const float pan = unisonPans[u] * curWidth * 0.92f;
+                addConstantPower (combinedOsc, pan, unisonGains[u], mL, mR);
             }
 
-            synthL += mL * shapedEnv * 0.48f;
-            synthR += mR * shapedEnv * 0.48f;
+            const float warmHz = 240.0f + 6800.0f * velOpen;
+            const float warmCoeff = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * warmHz / static_cast<float> (currentSampleRate));
+            mv.warmL += warmCoeff * (mL - mv.warmL);
+            mv.warmR += warmCoeff * (mR - mv.warmR);
+            const float body = 1.0f - velOpen;
+            mL = mv.warmL * (0.58f * body) + mL * (1.0f - 0.58f * body);
+            mR = mv.warmR * (0.58f * body) + mR * (1.0f - 0.58f * body);
+
+            synthL += mL * shapedEnv * velAmp * 0.48f;
+            synthR += mR * shapedEnv * velAmp * 0.48f;
         }
 
         float airL = 0.0f, airR = 0.0f;
-        organicAir.processSample (airL, airR, curY, curAirNoise * juce::jmin (1.0f, activeEnergy));
+        const float airSend = juce::jlimit (0.0f, 1.0f, curAirNoise * (0.28f + 0.72f * exTone) + mwOpen * 0.05f);
+        organicAir.processSample (airL, airR, curY, airSend * juce::jmin (1.0f, activeEnergy));
         synthL += airL;
         synthR += airR;
+
+        {
+            const float mid = 0.5f * (synthL + synthR);
+            const float side = 0.5f * (synthL - synthR);
+            oscSideLow += sideBassCoeff * (side - oscSideLow);
+            const float sideHigh = (side - oscSideLow) * (0.78f + 0.22f * curWidth);
+            const float center = mid + oscSideLow * 0.16f;
+            synthL = (center + sideHigh) * 0.62f;
+            synthR = (center - sideHigh) * 0.62f;
+        }
 
         // Pre-Filter Analog Drive
         float driveGain = 1.15f + curDrive * 3.8f;
         synthL = std::tanh (synthL * driveGain) / std::tanh (driveGain);
         synthR = std::tanh (synthR * driveGain) / std::tanh (driveGain);
 
-        // Modulated Cutoff: Base Y + ENV 2 Swell + LFO 2 Drift, scaled smoothly by CC 11 Expression
-        float exprCutScale = 0.22f + 0.78f * exprVal;
+        // Low expression keeps the ladder warm; higher values open the cutoff.
+        float exprCutScale = 0.34f + 0.66f * exTone;
         float modCutoffNorm = juce::jlimit (0.0f, 1.0f,
             (curY + maxEnv2Mod * filterEnvAmt * 0.48f + lfo2Val * lfo2CutAmt * 0.35f) * exprCutScale);
         float cutoffHz = 130.0f * std::pow (54.0f, modCutoffNorm);
@@ -864,8 +966,12 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
             return buf[static_cast<size_t> (idx0)] * (1.0f - frac) + buf[static_cast<size_t> (idx1)] * frac;
         };
 
-        float chorusedL = 0.72f * filtL + 0.38f * readChorusDelay (chorusBufR, 14.0f + lfo1C * 4.5f);
-        float chorusedR = 0.72f * filtR + 0.38f * readChorusDelay (chorusBufL, 17.5f + lfo2C * 4.5f);
+        const float chorusAmt = juce::jlimit (0.0f, 1.0f, curSpaceMod);
+        const float bbdWet = chorusAmt * chorusAmt * 0.40f;
+        const float bbdDry = 1.0f - bbdWet * 0.25f;
+        const float lfoDepth = 0.8f + chorusAmt * 4.2f;
+        float chorusedL = bbdDry * filtL + bbdWet * readChorusDelay (chorusBufL, 11.0f + chorusAmt * 3.0f + lfo1C * lfoDepth);
+        float chorusedR = bbdDry * filtR + bbdWet * readChorusDelay (chorusBufR, 13.5f + chorusAmt * 3.4f + lfo2C * lfoDepth);
 
         chorusWriteIdx = (chorusWriteIdx + 1) % chorusBufSize;
 
@@ -885,9 +991,9 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         float tankInL = dryL + chorusedL * 0.74f;
         float tankInR = dryR + chorusedR * 0.74f;
 
-        float effDecay   = juce::jlimit (0.0f, 1.0f, curDecay + 0.12f * prayerVal);
-        float effShimmer = juce::jlimit (0.0f, 1.0f, curShimmer + 0.24f * prayerVal + modWheelVal * 0.36f);
-        float effDamp    = juce::jlimit (0.0f, 1.0f, curSpaceDamp + 0.25f * prayerVal);
+        float effDecay   = juce::jlimit (0.0f, 1.0f, curDecay + 0.12f * swellEnv);
+        float effShimmer = juce::jlimit (0.0f, 1.0f, curShimmer * (0.20f + 0.80f * exShim) + mwOpen * 0.42f + swellEnv * 0.22f);
+        float effDamp    = juce::jlimit (0.0f, 1.0f, curSpaceDamp + 0.22f * swellEnv);
 
         float wetL = 0.0f;
         float wetR = 0.0f;
@@ -896,29 +1002,29 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                                         effShimmer, effDamp, curWidth);
 
         float duckGain = 1.0f - juce::jlimit (0.0f, 0.72f, inputEnvelope * autoDuck * 4.5f);
-        float finalWetMix = juce::jlimit (0.0f, 1.0f, curWetBase + 0.25f * prayerVal) * duckGain;
+        float finalWetMix = juce::jlimit (0.0f, 1.0f, curWetBase + 0.22f * swellEnv) * duckGain;
 
-        float exprDynamics = exprVal * (0.35f + 0.65f * exprVal);
-        float masterGain   = curMasterVol * exprDynamics;
+        float masterGain = curMasterVol * exLoud;
 
-        float sumL = (dryL + chorusedL * 0.72f + wetL * finalWetMix * 1.15f) * masterGain;
-        float sumR = (dryR + chorusedR * 0.72f + wetR * finalWetMix * 1.15f) * masterGain;
+        float sumL = (dryL + chorusedL * 0.72f + wetL * finalWetMix * 1.08f) * masterGain;
+        float sumR = (dryR + chorusedR * 0.72f + wetR * finalWetMix * 1.08f) * masterGain;
 
-        // Master Bus Glue: gentle 200Hz analog warmth tilt + 12dB/oct silk LP + harmonic saturation ahead of tanh limiter
-        analogBodyStateL += tiltCoeff * (sumL - analogBodyStateL);
-        analogBodyStateR += tiltCoeff * (sumR - analogBodyStateR);
-        sumL += analogBodyStateL * 0.12f;
-        sumR += analogBodyStateR * 0.12f;
+        // Analog tilt: lift the low shelf, ease the high shelf, then a Butterworth 12 dB/oct silk lowpass.
+        analogBodyStateL += lowTiltCoeff * (sumL - analogBodyStateL);
+        analogBodyStateR += lowTiltCoeff * (sumR - analogBodyStateR);
+        masterHighStateL += highTiltCoeff * (sumL - masterHighStateL);
+        masterHighStateR += highTiltCoeff * (sumR - masterHighStateR);
+        sumL += analogBodyStateL * 0.16f - (sumL - masterHighStateL) * 0.10f;
+        sumR += analogBodyStateR * 0.16f - (sumR - masterHighStateR) * 0.10f;
 
         sumL = masterGlueLpL.processSample (0, sumL);
         sumR = masterGlueLpR.processSample (0, sumR);
 
-        sumL = (sumL / (1.0f + 0.14f * std::abs (sumL))) * 1.08f;
-        sumR = (sumR / (1.0f + 0.14f * std::abs (sumR))) * 1.08f;
+        sumL = warmSaturate (sumL);
+        sumR = warmSaturate (sumR);
 
-        // Warm analog-style soft limiter prevents digital clipping/crackling
-        outL[s] = std::tanh (sumL * 0.90f);
-        outR[s] = std::tanh (sumR * 0.90f);
+        outL[s] = std::tanh (sumL * 0.92f);
+        outR[s] = std::tanh (sumR * 0.92f);
     }
 
     liveOscAPos.store (lastModPosA, std::memory_order_relaxed);

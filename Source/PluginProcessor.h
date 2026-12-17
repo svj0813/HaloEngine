@@ -114,12 +114,14 @@ private:
         std::array<std::array<double, unisonCount>, numVoices> phasesB {};
         std::array<double, numVoices> subPhases {};
         std::array<float, numVoices> freqs {};
+        std::array<float, numVoices> targetFreqs {};
         float env = 0.0f;
         float targetEnv = 0.0f;
     };
     std::array<DroneBank, numDroneBanks> droneBanks;
     size_t activeDroneBank = 0;
     float dronePowerEnv = 1.0f;
+    float swellEnv = 0.0f;
 
     struct MidiVoice
     {
@@ -130,6 +132,9 @@ private:
         std::array<double, unisonCount> phasesB {};
         HaloADSR env1Amp;
         HaloADSR env2Mod;
+        float velocity = 1.0f;
+        float warmL = 0.0f;
+        float warmR = 0.0f;
     };
     static constexpr size_t maxMidiVoices = 8;
     std::array<MidiVoice, maxMidiVoices> midiVoices;
@@ -144,9 +149,14 @@ private:
     juce::dsp::StateVariableTPTFilter<float> masterGlueLpL, masterGlueLpR;
     float analogBodyStateL = 0.0f;
     float analogBodyStateR = 0.0f;
+    float masterHighStateL = 0.0f;
+    float masterHighStateR = 0.0f;
+    float oscSideLow = 0.0f;
 
+    // Per-sample ramps for the continuous performance macros:
+    // MORPH_X, MORPH_Y, DRONE_LEVEL, SHIMMER_AMT, AMBIENCE_MIX (space mix),
+    // AMBIENCE_DECAY + SPACE_WARP (space size), SPACE_MOD (chorus), SPACE_DAMP, AIR_NOISE.
     juce::SmoothedValue<float> droneLevelSmoothed;
-    juce::SmoothedValue<float> prayerMacroSmoothed;
     juce::SmoothedValue<float> morphXSmoothed;
     juce::SmoothedValue<float> morphYSmoothed;
 

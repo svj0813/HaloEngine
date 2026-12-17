@@ -62,6 +62,7 @@ public:
         shimWriteIdx = 0;
         shimPhaseOct = 0.0f;
         shimPhaseFifth = 0.0f;
+        sideLowState = 0.0f;
     }
 
     void reset()
@@ -81,6 +82,7 @@ public:
         }
         std::fill (shimBufL.begin(), shimBufL.end(), 0.0f);
         std::fill (shimBufR.begin(), shimBufR.end(), 0.0f);
+        sideLowState = 0.0f;
     }
 
     // Parameters:
@@ -118,10 +120,17 @@ public:
         shimBufL[static_cast<size_t> (shimWriteIdx)] = diffL + lastFeedbackL * 0.32f;
         shimBufR[static_cast<size_t> (shimWriteIdx)] = diffR + lastFeedbackR * 0.32f;
 
+        // Offset grain phases decorrelate the octave bloom. The mid component
+        // stays correlated so a mono sum keeps the shimmer instead of cancelling it.
+        float phaseOctR = shimPhaseOct + 0.21f;
+        if (phaseOctR >= 1.0f) phaseOctR -= 1.0f;
+        float phaseFifthR = shimPhaseFifth + 0.37f;
+        if (phaseFifthR >= 1.0f) phaseFifthR -= 1.0f;
+
         float octL = readPitchShifter (shimBufL, shimWriteIdx, shimPhaseOct);
-        float octR = readPitchShifter (shimBufR, shimWriteIdx, shimPhaseOct);
+        float octR = readPitchShifter (shimBufR, shimWriteIdx, phaseOctR);
         float fifthL = readPitchShifter (shimBufL, shimWriteIdx, shimPhaseFifth);
-        float fifthR = readPitchShifter (shimBufR, shimWriteIdx, shimPhaseFifth);
+        float fifthR = readPitchShifter (shimBufR, shimWriteIdx, phaseFifthR);
 
         shimWriteIdx = (shimWriteIdx + 1) % shimLen;
         shimPhaseOct += 1.0f / static_cast<float> (shimLen);
@@ -131,8 +140,13 @@ public:
         shimPhaseFifth += 1.9966f / static_cast<float> (shimLen);
         if (shimPhaseFifth >= 1.0f) shimPhaseFifth -= 1.0f;
 
-        float shimSigL = (octL * 0.72f + fifthL * 0.28f) * shimmer * 0.65f;
-        float shimSigR = (octR * 0.72f + fifthR * 0.28f) * shimmer * 0.65f;
+        float rawShimL = (octL * 0.72f + fifthL * 0.28f) * shimmer * 0.62f;
+        float rawShimR = (octR * 0.72f + fifthR * 0.28f) * shimmer * 0.62f;
+        float shimMid  = 0.5f * (rawShimL + rawShimR);
+        float shimSide = 0.5f * (rawShimL - rawShimR);
+        float bloom    = 0.70f + 0.90f * juce::jlimit (0.0f, 1.0f, width);
+        float shimSigL = shimMid + shimSide * bloom;
+        float shimSigR = shimMid - shimSide * bloom;
 
         // 3. Read 8 Modulated FDN Delay Lines with Linear Interpolation
         std::array<float, numLines> lineOut {};
@@ -222,11 +236,17 @@ public:
         lastFeedbackL = sumL;
         lastFeedbackR = sumR;
 
-        // Mid/Side Stereo Width Enhancement
+        // Mid stays full-level and receives the tank's low end. Side highs carry
+        // the width, capped at unity so the image never flips or cancels in mono.
         float mid  = 0.5f * (sumL + sumR);
-        float side = 0.5f * (sumL - sumR) * (0.4f + width * 0.95f);
-        outL = mid + side;
-        outR = mid - side;
+        float side = 0.5f * (sumL - sumR);
+        const float bassCoeff = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 160.0f
+                                                 / static_cast<float> (sampleRate));
+        sideLowState += bassCoeff * (side - sideLowState);
+        float sideHigh = (side - sideLowState) * (0.42f + 0.58f * juce::jlimit (0.0f, 1.0f, width));
+        float warmMid = mid + sideLowState * 0.22f;
+        outL = warmMid + sideHigh;
+        outR = warmMid - sideHigh;
     }
 
 private:
@@ -286,4 +306,5 @@ private:
 
     float lastFeedbackL = 0.0f;
     float lastFeedbackR = 0.0f;
+    float sideLowState = 0.0f;
 };
