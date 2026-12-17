@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.22)
 
 project(HaloEngine VERSION 1.0.0)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(/home/shauryaj/AudioDev/JUCE JUCE)
@@ -22,6 +22,12 @@ juce_add_plugin(HaloEngine
 )
 
 juce_generate_juce_header(HaloEngine)
+
+juce_add_binary_data(HaloEngineAssets
+    SOURCES
+        Assets/studio_nebula_bg.png
+        Assets/film_grain_overlay.png
+)
 
 target_sources(HaloEngine
     PRIVATE
@@ -45,10 +51,10 @@ target_compile_definitions(HaloEngine
 
 target_link_libraries(HaloEngine
     PRIVATE
+        HaloEngineAssets
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
-        juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
 )

@@ -11,6 +11,11 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     setLookAndFeel (&customLookAndFeel);
     setSize (920, 580);
 
+    bgImage = juce::ImageCache::getFromMemory (BinaryData::studio_nebula_bg_png,
+                                               BinaryData::studio_nebula_bg_pngSize);
+    grainImage = juce::ImageCache::getFromMemory (BinaryData::film_grain_overlay_png,
+                                                  BinaryData::film_grain_overlay_pngSize);
+
     // ==========================================================================
     // HEADER NAVIGATION & PRESET BROWSER
     // ==========================================================================
@@ -106,15 +111,15 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     auto configureKnob = [this] (juce::Slider& slider, juce::Label& label, const juce::String& text, juce::Colour accent)
     {
         slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 46, 13);
+        slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 44, 13);
         slider.setColour (juce::Slider::rotarySliderFillColourId, accent);
-        slider.setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xffCBD5E1));
+        slider.setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xB8E2E8F0));
         slider.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
         addAndMakeVisible (slider);
 
         label.setText (text, juce::dontSendNotification);
-        label.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        label.setColour (juce::Label::textColourId, juce::Colour (0xff94A3B8));
+        label.setFont (juce::FontOptions (8.8f, juce::Font::bold));
+        label.setColour (juce::Label::textColourId, juce::Colour (0x99CBD5E1));
         label.setJustificationType (juce::Justification::centred);
         addAndMakeVisible (label);
     };
@@ -146,14 +151,14 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     addSongButton.onClick    = [this] { triggerAddSetlistSlotDialog(); };
     removeSongButton.onClick = [this] { setlistManager.removeCurrentSlot(); repaint(); };
 
-    configureKnob (droneLevelSlider, droneLevelLabel, "DRONE LVL",   juce::Colour (0xff4FD1C5));
-    configureKnob (shimmerSlider,    shimmerLabel,    "SHIMMER", juce::Colour (0xffA78BFA));
-    configureKnob (decaySlider,      decayLabel,      "TIME", juce::Colour (0xff38BDF8));
-    configureKnob (mixSlider,        mixLabel,        "MIX",  juce::Colour (0xff4FD1C5));
+    configureKnob (droneLevelSlider, droneLevelLabel, "DRONE LVL", juce::Colour (0xff5EEAD4));
+    configureKnob (shimmerSlider,    shimmerLabel,    "SHIMMER",   juce::Colour (0xffA78BFA));
+    configureKnob (decaySlider,      decayLabel,      "TIME",      juce::Colour (0xff7DD3FC));
+    configureKnob (mixSlider,        mixLabel,        "MIX",       juce::Colour (0xff5EEAD4));
 
-    configureKnob (spaceWarpSlider,  spaceWarpLabel,  "SIZE",  juce::Colour (0xffA78BFA));
-    configureKnob (spaceModSlider,   spaceModLabel,   "CHORUS",  juce::Colour (0xff38BDF8));
-    configureKnob (spaceDampSlider,  spaceDampLabel,  "DAMP",    juce::Colour (0xff94A3B8));
+    configureKnob (spaceWarpSlider,  spaceWarpLabel,  "SIZE",      juce::Colour (0xffC4B5FD));
+    configureKnob (spaceModSlider,   spaceModLabel,   "CHORUS",    juce::Colour (0xff7DD3FC));
+    configureKnob (spaceDampSlider,  spaceDampLabel,  "DAMP",      juce::Colour (0xff94A3B8));
 
     droneLevelAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "DRONE_LEVEL",    droneLevelSlider);
     shimmerAtt    = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SHIMMER_AMT",    shimmerSlider);
@@ -298,7 +303,7 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
 
     loadPresetIndex (0);
     setActiveTab (0);
-    startTimerHz (30);
+    startTimerHz (60);
 }
 
 PluginEditor::~PluginEditor()
@@ -405,14 +410,14 @@ void PluginEditor::setActiveTab (int tabIndex)
     currentTab = tabIndex;
 
     stageTabButton.setColour (juce::TextButton::buttonColourId,
-                              currentTab == 0 ? juce::Colour (0xff4FD1C5) : juce::Colour (0xff161C27));
+                              currentTab == 0 ? juce::Colour (0xff5EEAD4) : juce::Colour (0x60111622));
     stageTabButton.setColour (juce::TextButton::textColourOffId,
-                              currentTab == 0 ? juce::Colour (0xff0B0F17) : juce::Colour (0xff94A3B8));
+                              currentTab == 0 ? juce::Colour (0xff07090E) : juce::Colour (0xff94A3B8));
 
     synthTabButton.setColour (juce::TextButton::buttonColourId,
-                              currentTab == 1 ? juce::Colour (0xffA78BFA) : juce::Colour (0xff161C27));
+                              currentTab == 1 ? juce::Colour (0xffA78BFA) : juce::Colour (0x60111622));
     synthTabButton.setColour (juce::TextButton::textColourOffId,
-                              currentTab == 1 ? juce::Colour (0xff0B0F17) : juce::Colour (0xff94A3B8));
+                              currentTab == 1 ? juce::Colour (0xff07090E) : juce::Colour (0xff94A3B8));
 
     bool isStage = (currentTab == 0);
     morphPad.setVisible (isStage);
@@ -471,12 +476,12 @@ void PluginEditor::timerCallback()
         auto& btn = globalKeyButtons[static_cast<size_t> (i)];
         if (i == activeKey)
         {
-            btn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff4FD1C5));
-            btn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff0B0F17));
+            btn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff5EEAD4));
+            btn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff07090E));
         }
         else
         {
-            btn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff151B26));
+            btn.setColour (juce::TextButton::buttonColourId, juce::Colour (0x550F141E));
             btn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff94A3B8));
         }
     }
@@ -487,17 +492,17 @@ void PluginEditor::timerCallback()
         if (o == activeOct)
         {
             obtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xffA78BFA));
-            obtn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff0B0F17));
+            obtn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff07090E));
         }
         else
         {
-            obtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff151B26));
+            obtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0x550F141E));
             obtn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff94A3B8));
         }
     }
 
     dronePowerButton.setButtonText (droneOn ? "DRONE: ON" : "DRONE: OFF");
-    dronePowerButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff4FD1C5));
+    dronePowerButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff5EEAD4));
     prayerMacroButton.setButtonText (prayerOn ? "SWELL: ON" : "SWELL");
 
     auto syncLearnState = [this] (MidiLearnableSlider& slider, const char* paramID)
@@ -517,7 +522,11 @@ void PluginEditor::timerCallback()
 
     if (currentTab == 0)
     {
-        morphPad.repaint();
+        float rms = 0.5f * (audioProcessor.outLevelL.load (std::memory_order_relaxed)
+                          + audioProcessor.outLevelR.load (std::memory_order_relaxed));
+        float modW = audioProcessor.liveModWheel.load (std::memory_order_relaxed);
+        float expr = audioProcessor.liveExpression.load (std::memory_order_relaxed);
+        morphPad.tickAnimation (rms, modW, expr);
     }
     else
     {
@@ -537,108 +546,111 @@ void PluginEditor::timerCallback()
 
 void PluginEditor::paint (juce::Graphics& g)
 {
-    g.fillAll (juce::Colour (0xff0B0F17));
+    auto fullBounds = getLocalBounds().toFloat();
+    g.fillAll (juce::Colour (0xff07090E));
 
-    // Top Header Bar
-    g.setColour (juce::Colour (0xff101622));
-    g.fillRect (0, 0, getWidth(), 50);
-    g.setColour (juce::Colour (0xff1E2636));
-    g.drawHorizontalLine (50, 0.0f, static_cast<float> (getWidth()));
+    // Full-bleed atmospheric studio/nebula texture
+    if (bgImage.isValid())
+        g.drawImage (bgImage, fullBounds, juce::RectanglePlacement::fillDestination);
 
-    g.setFont (juce::FontOptions (17.0f, juce::Font::bold));
-    g.setColour (juce::Colour (0xffF8FAFC));
-    g.drawText ("HALO ENGINE", 16, 7, 180, 20, juce::Justification::left);
+    // Subtle warm studio center glow + dark perimeter vignette
+    juce::ColourGradient warmVignette (juce::Colour (0x14D9A066), fullBounds.getWidth() * 0.34f, fullBounds.getHeight() * 0.52f,
+                                       juce::Colour (0x48040508), fullBounds.getWidth() * 0.98f, fullBounds.getHeight() * 0.98f, true);
+    g.setGradientFill (warmVignette);
+    g.fillRect (fullBounds);
 
-    g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
-    g.setColour (juce::Colour (0xff4FD1C5));
-    g.drawText ("AMBIENT WAVETABLE & SHIMMER SYNTH", 17, 28, 250, 14, juce::Justification::left);
+    // Subtle 35mm film-grain texture overlay
+    if (grainImage.isValid())
+    {
+        juce::Graphics::ScopedSaveState state (g);
+        g.setOpacity (0.24f);
+        const int gw = grainImage.getWidth();
+        const int gh = grainImage.getHeight();
+        for (int gy = 0; gy < getHeight(); gy += gh)
+            for (int gx = 0; gx < getWidth(); gx += gw)
+                g.drawImageAt (grainImage, gx, gy);
+    }
 
-    // Output Stereo Meters
+    // Translucent Obsidian Header Bar
+    g.setColour (juce::Colour (0x7806080D));
+    g.fillRect (0, 0, getWidth(), 48);
+    g.setColour (juce::Colour (0x12FFFFFF));
+    g.drawHorizontalLine (48, 0.0f, static_cast<float> (getWidth()));
+
+    g.setFont (juce::FontOptions (16.5f, juce::Font::bold));
+    g.setColour (juce::Colour (0xffF1F5F9));
+    g.drawText ("HALO ENGINE", 18, 7, 180, 20, juce::Justification::left);
+
+    g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+    g.setColour (juce::Colour (0xAA5EEAD4));
+    g.drawText ("ATMOSPHERIC SCORING INSTRUMENT", 19, 27, 230, 13, juce::Justification::left);
+
+    // Minimal Output Stereo Meters
     float lvlL = juce::jlimit (0.0f, 1.0f, audioProcessor.outLevelL.load (std::memory_order_relaxed) * 2.4f);
     float lvlR = juce::jlimit (0.0f, 1.0f, audioProcessor.outLevelR.load (std::memory_order_relaxed) * 2.4f);
 
     int meterX = getWidth() - 94;
-    g.setColour (juce::Colour (0xff18202F));
-    g.fillRoundedRectangle (static_cast<float> (meterX), 15.0f, 78.0f, 6.0f, 3.0f);
-    g.fillRoundedRectangle (static_cast<float> (meterX), 25.0f, 78.0f, 6.0f, 3.0f);
+    g.setColour (juce::Colour (0x18FFFFFF));
+    g.fillRoundedRectangle (static_cast<float> (meterX), 17.0f, 76.0f, 4.0f, 2.0f);
+    g.fillRoundedRectangle (static_cast<float> (meterX), 26.0f, 76.0f, 4.0f, 2.0f);
 
-    g.setColour (juce::Colour (0xff4FD1C5));
-    g.fillRoundedRectangle (static_cast<float> (meterX), 15.0f, 78.0f * lvlL, 6.0f, 3.0f);
-    g.fillRoundedRectangle (static_cast<float> (meterX), 25.0f, 78.0f * lvlR, 6.0f, 3.0f);
+    g.setColour (juce::Colour (0xff5EEAD4));
+    g.fillRoundedRectangle (static_cast<float> (meterX), 17.0f, 76.0f * lvlL, 4.0f, 2.0f);
+    g.fillRoundedRectangle (static_cast<float> (meterX), 26.0f, 76.0f * lvlR, 4.0f, 2.0f);
 
-    // Global Root Key + Octave Bar (y = 56..92)
-    g.setColour (juce::Colour (0xff101622));
-    g.fillRoundedRectangle (16.0f, 56.0f, static_cast<float> (getWidth() - 32), 36.0f, 8.0f);
-    g.setColour (juce::Colour (0xff1E2636));
-    g.drawRoundedRectangle (16.0f, 56.0f, static_cast<float> (getWidth() - 32), 36.0f, 8.0f, 1.0f);
+    // Floating Translucent Root Key + Octave Bar (y = 54..88)
+    g.setColour (juce::Colour (0x460A0D14));
+    g.fillRoundedRectangle (16.0f, 54.0f, static_cast<float> (getWidth() - 32), 34.0f, 6.0f);
+    g.setColour (juce::Colour (0x10FFFFFF));
+    g.drawRoundedRectangle (16.0f, 54.0f, static_cast<float> (getWidth() - 32), 34.0f, 6.0f, 0.8f);
 
-    g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-    g.setColour (juce::Colour (0xff94A3B8));
-    g.drawText ("ROOT KEY", 26, 56, 68, 36, juce::Justification::left);
+    g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+    g.setColour (juce::Colour (0x88CBD5E1));
+    g.drawText ("ROOT KEY", 26, 54, 64, 34, juce::Justification::left);
 
-    int topOffset = 100;
+    int topOffset = 98;
 
     if (currentTab == 0)
     {
         // ======================================================================
-        // TAB 0: STAGE VIEW (MORPH PAD + REVERB & SHIMMER)
+        // TAB 0: STAGE VIEW (SPITFIRE / FFOSSO BOUTIQUE STAGE)
         // ======================================================================
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff94A3B8));
-        g.drawText ("2D TIMBRE & SHIMMER MORPH PAD", 20, topOffset, 260, 16, juce::Justification::left);
+        int setlistH = 40;
+        int barY = getHeight() - setlistH - 12;
+        int mainAreaBottom = barY - 10;
+        int rightX = getWidth() - 352;
 
-        int setlistH = 44;
-        int mainAreaBottom = getHeight() - setlistH - 18;
-        int rightX = getWidth() - 356;
-        int revCardH = 198;
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (static_cast<float> (rightX), static_cast<float> (topOffset), 340.0f, static_cast<float> (revCardH), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (static_cast<float> (rightX), static_cast<float> (topOffset), 340.0f, static_cast<float> (revCardH), 8.0f, 1.0f);
+        // Subtle vertical studio hairline separating Hero Morph Field and Macro Section
+        g.setColour (juce::Colour (0x10FFFFFF));
+        g.drawVerticalLine (rightX - 10, static_cast<float> (topOffset + 6), static_cast<float> (mainAreaBottom - 6));
 
-        int barY = getHeight() - setlistH - 10;
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (16.0f, static_cast<float> (barY), static_cast<float> (getWidth() - 32), static_cast<float> (setlistH), 8.0f);
-        g.setColour (juce::Colour (0xff273244));
-        g.drawRoundedRectangle (16.0f, static_cast<float> (barY), static_cast<float> (getWidth() - 32), static_cast<float> (setlistH), 8.0f, 1.0f);
+        // Subtle borderless dark glass veil behind the right macro column
+        juce::Rectangle<float> macroBackdrop (static_cast<float> (rightX - 2), static_cast<float> (topOffset + 2),
+                                              338.0f, static_cast<float> (mainAreaBottom - topOffset - 4));
+        g.setColour (juce::Colour (0x3607090E));
+        g.fillRoundedRectangle (macroBackdrop, 10.0f);
 
-        const auto& slots = setlistManager.getSlots();
-        int curIdx = setlistManager.getCurrentSlotIndex();
-        if (! slots.empty() && curIdx >= 0 && curIdx < static_cast<int> (slots.size()))
-        {
-            const std::array<juce::String, 12> noteNames { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-            const std::array<juce::String, 3> octNames   { "LOW", "MID", "HIGH" };
-            const auto& slot = slots[static_cast<size_t> (curIdx)];
-            juce::String badge = "SETLIST [" + juce::String (curIdx + 1) + "/" + juce::String (slots.size()) + "]   "
-                               + slot.songTitle + "   |   KEY: "
-                               + noteNames[static_cast<size_t> (juce::jlimit (0, 11, slot.keyIndex))] + " ("
-                               + octNames[static_cast<size_t> (juce::jlimit (0, 2, slot.octaveIndex))] + ")";
-            g.setFont (juce::FontOptions (11.5f, juce::Font::bold));
-            g.setColour (juce::Colour (0xffF8FAFC));
-            g.drawText (badge, 232, barY, 446, setlistH, juce::Justification::centred);
-        }
+        g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
+        g.setColour (juce::Colour (0x99A78BFA));
+        g.drawText ("S P A C E   &   S H I M M E R", rightX + 10, topOffset + 6, 260, 14, juce::Justification::left);
 
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xffA78BFA));
-        g.drawText ("REVERB & SHIMMER", rightX + 14, topOffset + 8, 240, 15, juce::Justification::left);
-
-        int vizTop = topOffset + 208;
+        // Minimalist Resonance / Shimmer Visualizer (no boxy borders)
+        int vizTop = topOffset + 194;
         int vizH = mainAreaBottom - vizTop;
-        juce::Rectangle<float> vizRect (static_cast<float> (rightX), static_cast<float> (vizTop), 340.0f, static_cast<float> (vizH));
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (vizRect, 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (vizRect, 8.0f, 1.0f);
+        juce::Rectangle<float> vizRect (static_cast<float> (rightX + 8), static_cast<float> (vizTop), 320.0f, static_cast<float> (vizH));
 
-        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff4FD1C5));
-        g.drawText ("PARAMETER & SHIMMER VISUALIZER", rightX + 14, vizTop + 8, 280, 15, juce::Justification::left);
+        g.setColour (juce::Colour (0x0EFFFFFF));
+        g.drawHorizontalLine (vizTop - 4, static_cast<float> (rightX + 10), static_cast<float> (rightX + 328));
 
-        juce::Rectangle<float> waveBox (vizRect.getX() + 12.0f, vizRect.getY() + 28.0f, vizRect.getWidth() - 24.0f, vizRect.getHeight() - 86.0f);
-        g.setColour (juce::Colour (0xff0B0F17));
+        g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+        g.setColour (juce::Colour (0x995EEAD4));
+        g.drawText ("R E S O N A N C E   F I E L D", rightX + 10, vizTop + 4, 260, 14, juce::Justification::left);
+
+        juce::Rectangle<float> waveBox (vizRect.getX() + 2.0f, vizRect.getY() + 22.0f, vizRect.getWidth() - 4.0f, vizRect.getHeight() - 74.0f);
+        g.setColour (juce::Colour (0x3805070B));
         g.fillRoundedRectangle (waveBox, 6.0f);
-        g.setColour (juce::Colour (0xff1B2332));
-        g.drawRoundedRectangle (waveBox, 6.0f, 1.0f);
+        g.setColour (juce::Colour (0x0CFFFFFF));
+        g.drawRoundedRectangle (waveBox, 6.0f, 0.8f);
 
         juce::Path vizPath;
         float midY = waveBox.getCentreY();
@@ -653,34 +665,59 @@ void PluginEditor::paint (juce::Graphics& g)
             if (i == 0) vizPath.startNewSubPath (px, py);
             else vizPath.lineTo (px, py);
         }
-        g.setColour (juce::Colour (0xffA78BFA).withAlpha (0.28f));
-        g.strokePath (vizPath, juce::PathStrokeType (3.5f));
-        g.setColour (juce::Colour (0xff4FD1C5));
-        g.strokePath (vizPath, juce::PathStrokeType (1.6f));
+
+        juce::ColourGradient scopeGrad (juce::Colour (0xff5EEAD4), waveBox.getX(), midY,
+                                        juce::Colour (0xffA78BFA), waveBox.getRight(), midY, false);
+        g.setColour (juce::Colour (0x305EEAD4));
+        g.strokePath (vizPath, juce::PathStrokeType (4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setGradientFill (scopeGrad);
+        g.strokePath (vizPath, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
         const std::array<std::pair<juce::String, float>, 4> meters {{
-            { "MORPH X", *audioProcessor.apvts.getRawParameterValue ("MORPH_X") },
-            { "MORPH Y", *audioProcessor.apvts.getRawParameterValue ("MORPH_Y") },
+            { "TIMBRE",  *audioProcessor.apvts.getRawParameterValue ("MORPH_X") },
+            { "BLOOM",   *audioProcessor.apvts.getRawParameterValue ("MORPH_Y") },
             { "SHIMMER", *audioProcessor.apvts.getRawParameterValue ("SHIMMER_AMT") },
-            { "REV MIX", *audioProcessor.apvts.getRawParameterValue ("AMBIENCE_MIX") }
+            { "CLOUD",   *audioProcessor.apvts.getRawParameterValue ("AMBIENCE_MIX") }
         }};
         float barStartY = waveBox.getBottom() + 8.0f;
-        float colW = (vizRect.getWidth() - 36.0f) / 4.0f;
+        float colW = (vizRect.getWidth() - 18.0f) / 4.0f;
         for (size_t m = 0; m < 4; ++m)
         {
-            float bx = vizRect.getX() + 12.0f + static_cast<float> (m) * (colW + 4.0f);
-            g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
-            g.setColour (juce::Colour (0xff94A3B8));
-            g.drawText (meters[m].first, static_cast<int> (bx), static_cast<int> (barStartY), static_cast<int> (colW), 12, juce::Justification::centred);
+            float bx = vizRect.getX() + static_cast<float> (m) * (colW + 6.0f);
+            g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+            g.setColour (juce::Colour (0x88CBD5E1));
+            g.drawText (meters[m].first, static_cast<int> (bx), static_cast<int> (barStartY), static_cast<int> (colW), 11, juce::Justification::centred);
 
-            g.setColour (juce::Colour (0xff171E2B));
-            g.fillRoundedRectangle (bx, barStartY + 14.0f, colW, 7.0f, 3.0f);
-            g.setColour (m % 2 == 0 ? juce::Colour (0xff4FD1C5) : juce::Colour (0xffA78BFA));
-            g.fillRoundedRectangle (bx, barStartY + 14.0f, colW * juce::jlimit (0.0f, 1.0f, meters[m].second), 7.0f, 3.0f);
+            g.setColour (juce::Colour (0x16FFFFFF));
+            g.fillRoundedRectangle (bx, barStartY + 13.0f, colW, 3.5f, 1.75f);
+            g.setColour (m % 2 == 0 ? juce::Colour (0xff5EEAD4) : juce::Colour (0xffA78BFA));
+            g.fillRoundedRectangle (bx, barStartY + 13.0f, colW * juce::jlimit (0.0f, 1.0f, meters[m].second), 3.5f, 1.75f);
 
             g.setFont (juce::FontOptions (8.5f, juce::Font::plain));
-            g.setColour (juce::Colour (0xffCBD5E1));
-            g.drawText (juce::String (meters[m].second, 2), static_cast<int> (bx), static_cast<int> (barStartY + 23.0f), static_cast<int> (colW), 12, juce::Justification::centred);
+            g.setColour (juce::Colour (0xB0E2E8F0));
+            g.drawText (juce::String (meters[m].second, 2), static_cast<int> (bx), static_cast<int> (barStartY + 19.0f), static_cast<int> (colW), 12, juce::Justification::centred);
+        }
+
+        // Sleek Floating Setlist Bar
+        g.setColour (juce::Colour (0x6207090E));
+        g.fillRoundedRectangle (16.0f, static_cast<float> (barY), static_cast<float> (getWidth() - 32), static_cast<float> (setlistH), 7.0f);
+        g.setColour (juce::Colour (0x10FFFFFF));
+        g.drawRoundedRectangle (16.0f, static_cast<float> (barY), static_cast<float> (getWidth() - 32), static_cast<float> (setlistH), 7.0f, 0.8f);
+
+        const auto& slots = setlistManager.getSlots();
+        int curIdx = setlistManager.getCurrentSlotIndex();
+        if (! slots.empty() && curIdx >= 0 && curIdx < static_cast<int> (slots.size()))
+        {
+            const std::array<juce::String, 12> noteNames { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+            const std::array<juce::String, 3> octNames   { "LOW", "MID", "HIGH" };
+            const auto& slot = slots[static_cast<size_t> (curIdx)];
+            juce::String badge = "SETLIST  [" + juce::String (curIdx + 1) + "/" + juce::String (slots.size()) + "]    "
+                               + slot.songTitle + "    ·    KEY "
+                               + noteNames[static_cast<size_t> (juce::jlimit (0, 11, slot.keyIndex))] + " ("
+                               + octNames[static_cast<size_t> (juce::jlimit (0, 2, slot.octaveIndex))] + ")";
+            g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+            g.setColour (juce::Colour (0xffE2E8F0));
+            g.drawText (badge, 214, barY, 480, setlistH, juce::Justification::centred);
         }
     }
     else
@@ -688,76 +725,63 @@ void PluginEditor::paint (juce::Graphics& g)
         // ======================================================================
         // TAB 1: COMPACT SYNTH ENGINE VIEW
         // ======================================================================
-        int cardTop = topOffset;
+        int cardTop = topOffset + 2;
         int row1H = 156;
         int row2Top = cardTop + row1H + 8;
         int row2H = 118;
         int row3Top = row2Top + row2H + 8;
         int row3H = 106;
 
+        auto drawGlassCard = [&g] (float x, float y, float w, float h)
+        {
+            g.setColour (juce::Colour (0x8A0B0E15));
+            g.fillRoundedRectangle (x, y, w, h, 8.0f);
+            g.setColour (juce::Colour (0x14FFFFFF));
+            g.drawRoundedRectangle (x, y, w, h, 8.0f, 0.9f);
+        };
+
         // OSC A Card
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (16.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (16.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H), 8.0f, 1.0f);
+        drawGlassCard (16.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H));
         g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff4FD1C5));
+        g.setColour (juce::Colour (0xff5EEAD4));
         g.drawText ("OSC A // WAVETABLE & WARP", 28, cardTop + 6, 240, 14, juce::Justification::left);
 
         // OSC B + Air Breath Card
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (464.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (464.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H), 8.0f, 1.0f);
+        drawGlassCard (464.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H));
         g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
         g.setColour (juce::Colour (0xffA78BFA));
         g.drawText ("OSC B // SHIMMER LAYER & AIR", 476, cardTop + 6, 250, 14, juce::Justification::left);
 
         // Row 2 Left: Filter + Saturation
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (16.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (16.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H), 8.0f, 1.0f);
+        drawGlassCard (16.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H));
         g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff38BDF8));
+        g.setColour (juce::Colour (0xff7DD3FC));
         g.drawText ("ZDF ANALOG FILTER & SATURATION", 28, row2Top + 6, 260, 14, juce::Justification::left);
 
         // Row 2 Right: LFO 1 & LFO 2
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (464.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (464.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H), 8.0f, 1.0f);
+        drawGlassCard (464.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H));
         g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
         g.setColour (juce::Colour (0xffF59E0B));
         g.drawText ("MODULATION // LFO 1 (WT) & LFO 2 (CUTOFF)", 476, row2Top + 6, 300, 14, juce::Justification::left);
 
         // Row 3 Left: 6-Voice Harmonic Mixer
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (16.0f, static_cast<float> (row3Top), 286.0f, static_cast<float> (row3H), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (16.0f, static_cast<float> (row3Top), 286.0f, static_cast<float> (row3H), 8.0f, 1.0f);
+        drawGlassCard (16.0f, static_cast<float> (row3Top), 286.0f, static_cast<float> (row3H));
         g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff4FD1C5));
+        g.setColour (juce::Colour (0xff5EEAD4));
         g.drawText ("HARMONIC VOICING MIXER", 26, row3Top + 5, 220, 13, juce::Justification::left);
 
         // Row 3 Middle: Unison, Glide & Envelope
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (310.0f, static_cast<float> (row3Top), 368.0f, static_cast<float> (row3H), 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (310.0f, static_cast<float> (row3Top), 368.0f, static_cast<float> (row3H), 8.0f, 1.0f);
+        drawGlassCard (310.0f, static_cast<float> (row3Top), 368.0f, static_cast<float> (row3H));
         g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
         g.setColour (juce::Colour (0xffA78BFA));
         g.drawText ("UNISON, GLIDE & ENVELOPE", 320, row3Top + 5, 240, 13, juce::Justification::left);
 
         // Row 3 Right: Master Oscilloscope
         juce::Rectangle<float> scopeRect (686.0f, static_cast<float> (row3Top), 218.0f, static_cast<float> (row3H));
-        g.setColour (juce::Colour (0xff101622));
-        g.fillRoundedRectangle (scopeRect, 8.0f);
-        g.setColour (juce::Colour (0xff1E2636));
-        g.drawRoundedRectangle (scopeRect, 8.0f, 1.0f);
+        drawGlassCard (scopeRect.getX(), scopeRect.getY(), scopeRect.getWidth(), scopeRect.getHeight());
 
         g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff4FD1C5));
+        g.setColour (juce::Colour (0xff5EEAD4));
         g.drawText ("OUTPUT SCOPE", 696, row3Top + 5, 140, 13, juce::Justification::left);
 
         juce::Path scopePath;
@@ -775,9 +799,9 @@ void PluginEditor::paint (juce::Graphics& g)
             else scopePath.lineTo (px, py);
         }
 
-        g.setColour (juce::Colour (0xff4FD1C5).withAlpha (0.28f));
+        g.setColour (juce::Colour (0xff5EEAD4).withAlpha (0.28f));
         g.strokePath (scopePath, juce::PathStrokeType (3.5f));
-        g.setColour (juce::Colour (0xff4FD1C5));
+        g.setColour (juce::Colour (0xff5EEAD4));
         g.strokePath (scopePath, juce::PathStrokeType (1.6f));
     }
 }
@@ -785,34 +809,34 @@ void PluginEditor::paint (juce::Graphics& g)
 void PluginEditor::resized()
 {
     // Top Header Controls
-    stageTabButton.setBounds   (248, 11, 68, 28);
-    synthTabButton.setBounds   (320, 11, 96, 28);
+    stageTabButton.setBounds   (248, 10, 68, 28);
+    synthTabButton.setBounds   (320, 10, 96, 28);
 
-    prevPresetButton.setBounds (424, 11, 20, 28);
-    presetSelector.setBounds   (446, 11, 178, 28);
-    nextPresetButton.setBounds (626, 11, 20, 28);
-    initPresetButton.setBounds (652, 11, 44, 28);
-    savePresetButton.setBounds (700, 11, 48, 28);
+    prevPresetButton.setBounds (424, 10, 20, 28);
+    presetSelector.setBounds   (446, 10, 178, 28);
+    nextPresetButton.setBounds (626, 10, 20, 28);
+    initPresetButton.setBounds (652, 10, 44, 28);
+    savePresetButton.setBounds (700, 10, 48, 28);
 
-    masterVolLabel.setBounds   (756, 3,  48, 11);
-    masterVolSlider.setBounds  (762, 13, 36, 35);
+    masterVolLabel.setBounds   (756, 2,  48, 11);
+    masterVolSlider.setBounds  (761, 13, 38, 34);
 
-    // Always-Visible Global Root Key + Octave Bar (y = 56..92)
+    // Always-Visible Global Root Key + Octave Bar (y = 54..88)
     int kx = 92;
     for (int i = 0; i < 12; ++i)
     {
-        globalKeyButtons[static_cast<size_t> (i)].setBounds (kx + i * 36, 61, 33, 26);
+        globalKeyButtons[static_cast<size_t> (i)].setBounds (kx + i * 36, 58, 33, 26);
     }
 
     int ox = kx + 12 * 36 + 12;
-    octaveButtons[0].setBounds (ox,       61, 44, 26);
-    octaveButtons[1].setBounds (ox + 47,  61, 50, 26);
-    octaveButtons[2].setBounds (ox + 100, 61, 74, 26);
+    octaveButtons[0].setBounds (ox,       58, 44, 26);
+    octaveButtons[1].setBounds (ox + 47,  58, 50, 26);
+    octaveButtons[2].setBounds (ox + 100, 58, 74, 26);
 
-    dronePowerButton.setBounds  (getWidth() - 178, 61, 82, 26);
-    prayerMacroButton.setBounds (getWidth() - 90,  61, 68, 26);
+    dronePowerButton.setBounds  (getWidth() - 178, 58, 82, 26);
+    prayerMacroButton.setBounds (getWidth() - 90,  58, 68, 26);
 
-    int topOffset = 100;
+    int topOffset = 98;
 
     auto placeKnob = [] (juce::Slider& s, juce::Label& l, int x, int y, int w, int h)
     {
@@ -823,31 +847,36 @@ void PluginEditor::resized()
     // ==========================================================================
     // TAB 0: STAGE VIEW LAYOUT
     // ==========================================================================
-    int setlistH = 44;
-    int barY = getHeight() - setlistH - 10;
-    int mainAreaBottom = barY - 8;
+    int setlistH = 40;
+    int barY = getHeight() - setlistH - 12;
+    int mainAreaBottom = barY - 10;
 
-    int rightX = getWidth() - 356;
-    morphPad.setBounds (16, topOffset + 20, rightX - 28, mainAreaBottom - (topOffset + 20));
+    int rightX = getWidth() - 352;
+    morphPad.setBounds (16, topOffset + 2, rightX - 32, mainAreaBottom - (topOffset + 2));
 
-    int kW = 76;
-    int kH = 54;
-    int r1Y = topOffset + 28;
-    int r2Y = r1Y + kH + 24;
+    int kW = 78;
+    int kH = 56;
+    int r1Y = topOffset + 24;
+    int r2Y = r1Y + kH + 22;
 
-    placeKnob (droneLevelSlider, droneLevelLabel, rightX + 10,  r1Y, kW, kH);
-    placeKnob (shimmerSlider,    shimmerLabel,    rightX + 91,  r1Y, kW, kH);
-    placeKnob (decaySlider,      decayLabel,      rightX + 172, r1Y, kW, kH);
-    placeKnob (mixSlider,        mixLabel,        rightX + 253, r1Y, kW, kH);
+    placeKnob (droneLevelSlider, droneLevelLabel, rightX + 8,   r1Y, kW, kH);
+    placeKnob (shimmerSlider,    shimmerLabel,    rightX + 89,  r1Y, kW, kH);
+    placeKnob (decaySlider,      decayLabel,      rightX + 170, r1Y, kW, kH);
+    placeKnob (mixSlider,        mixLabel,        rightX + 251, r1Y, kW, kH);
 
-    placeKnob (spaceWarpSlider,  spaceWarpLabel,  rightX + 46,  r2Y, kW, kH);
-    placeKnob (spaceModSlider,   spaceModLabel,   rightX + 132, r2Y, kW, kH);
-    placeKnob (spaceDampSlider,  spaceDampLabel,  rightX + 218, r2Y, kW, kH);
+    placeKnob (spaceWarpSlider,  spaceWarpLabel,  rightX + 44,  r2Y, kW, kH);
+    placeKnob (spaceModSlider,   spaceModLabel,   rightX + 130, r2Y, kW, kH);
+    placeKnob (spaceDampSlider,  spaceDampLabel,  rightX + 216, r2Y, kW, kH);
+
+    prevSongButton.setBounds   (24,  barY + 7, 88, 26);
+    nextSongButton.setBounds   (118, barY + 7, 88, 26);
+    addSongButton.setBounds    (742, barY + 7, 86, 26);
+    removeSongButton.setBounds (834, barY + 7, 58, 26);
 
     // ==========================================================================
     // TAB 1: COMPACT SYNTH ENGINE LAYOUT
     // ==========================================================================
-    int cardTop = topOffset;
+    int cardTop = topOffset + 2;
     int row1H = 156;
     int row2Top = cardTop + row1H + 8;
     int row2H = 118;
