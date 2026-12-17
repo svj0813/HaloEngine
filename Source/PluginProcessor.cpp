@@ -31,9 +31,86 @@ HaloEngineAudioProcessor::HaloEngineAudioProcessor()
             mv.phasesB[u] = dist (rng);
         }
     }
+
+    for (size_t i = 0; i < static_cast<size_t> (numLearnableParams); ++i)
+    {
+        midiCCBindings[i].store (-1, std::memory_order_relaxed);
+        ccUpdateValue[i].store (0.0f, std::memory_order_relaxed);
+        ccUpdatePending[i].store (false, std::memory_order_relaxed);
+        learnableParams[i] = apvts.getParameter (learnableParamIds[i]);
+    }
+
+    startTimerHz (60);
 }
 
-HaloEngineAudioProcessor::~HaloEngineAudioProcessor() {}
+HaloEngineAudioProcessor::~HaloEngineAudioProcessor()
+{
+    stopTimer();
+}
+
+int HaloEngineAudioProcessor::getLearnableParamIndex (const juce::String& paramID) noexcept
+{
+    for (int i = 0; i < numLearnableParams; ++i)
+        if (paramID == learnableParamIds[static_cast<size_t> (i)])
+            return i;
+    return -1;
+}
+
+void HaloEngineAudioProcessor::startMidiLearn (const juce::String& paramID)
+{
+    int idx = getLearnableParamIndex (paramID);
+    if (idx >= 0)
+        learningParamIndex.store (idx, std::memory_order_release);
+}
+
+void HaloEngineAudioProcessor::cancelMidiLearn()
+{
+    learningParamIndex.store (-1, std::memory_order_release);
+}
+
+void HaloEngineAudioProcessor::clearMidiCC (const juce::String& paramID)
+{
+    int idx = getLearnableParamIndex (paramID);
+    if (idx >= 0)
+    {
+        midiCCBindings[static_cast<size_t> (idx)].store (-1, std::memory_order_release);
+        ccUpdatePending[static_cast<size_t> (idx)].store (false, std::memory_order_release);
+        int expected = idx;
+        learningParamIndex.compare_exchange_strong (expected, -1, std::memory_order_acq_rel);
+    }
+}
+
+int HaloEngineAudioProcessor::getMidiCCForParam (const juce::String& paramID) const
+{
+    int idx = getLearnableParamIndex (paramID);
+    if (idx >= 0)
+        return midiCCBindings[static_cast<size_t> (idx)].load (std::memory_order_acquire);
+    return -1;
+}
+
+bool HaloEngineAudioProcessor::isLearningParam (const juce::String& paramID) const
+{
+    int idx = getLearnableParamIndex (paramID);
+    return idx >= 0 && learningParamIndex.load (std::memory_order_acquire) == idx;
+}
+
+bool HaloEngineAudioProcessor::isAnyMidiLearnActive() const
+{
+    return learningParamIndex.load (std::memory_order_acquire) >= 0;
+}
+
+void HaloEngineAudioProcessor::timerCallback()
+{
+    for (size_t i = 0; i < static_cast<size_t> (numLearnableParams); ++i)
+    {
+        if (ccUpdatePending[i].exchange (false, std::memory_order_acq_rel))
+        {
+            float normVal = ccUpdateValue[i].load (std::memory_order_acquire);
+            if (learnableParams[i] != nullptr)
+                learnableParams[i]->setValueNotifyingHost (normVal);
+        }
+    }
+}
 
 juce::AudioProcessorValueTreeState::ParameterLayout HaloEngineAudioProcessor::createParameterLayout()
 {
@@ -174,6 +251,26 @@ void HaloEngineAudioProcessor::prepareToPlay (double sampleRate, int samplesPerB
     prayerMacroSmoothed.reset (sampleRate, 2.50);
     morphXSmoothed.reset (sampleRate, 0.08);
     morphYSmoothed.reset (sampleRate, 0.08);
+
+    masterVolSmoothed.reset (sampleRate, 0.04);
+    masterVolSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("MASTER_VOL"));
+    wetMixSmoothed.reset (sampleRate, 0.04);
+    wetMixSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("AMBIENCE_MIX"));
+    shimmerSmoothed.reset (sampleRate, 0.04);
+    shimmerSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SHIMMER_AMT"));
+    decaySmoothed.reset (sampleRate, 0.04);
+    decaySmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("AMBIENCE_DECAY"));
+    spaceWarpSmoothed.reset (sampleRate, 0.06);
+    spaceWarpSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SPACE_WARP"));
+    spaceModSmoothed.reset (sampleRate, 0.04);
+    spaceModSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SPACE_MOD"));
+    spaceDampSmoothed.reset (sampleRate, 0.04);
+    spaceDampSmoothed.setCurrentAndTargetValue (*apvts.getRawParameterValue ("SPACE_DAMP"));
+
+    modWheelSmoothed.reset (sampleRate, 0.05);
+    modWheelSmoothed.setCurrentAndTargetValue (modWheelTarget);
+    expressionSmoothed.reset (sampleRate, 0.05);
+    expressionSmoothed.setCurrentAndTargetValue (expressionTarget);
 
     detectBuffer.assign (2048, 0.0f);
     detectWritePos = 0;
@@ -328,24 +425,71 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
                 mv.env2Mod.noteOff();
             }
         }
+        else if (msg.isController())
+        {
+            const int ccNum = msg.getControllerNumber();
+            const float normVal = juce::jlimit (0.0f, 1.0f, static_cast<float> (msg.getControllerValue()) / 127.0f);
+
+            if (ccNum >= 0 && ccNum <= 119)
+            {
+                int learnIdx = learningParamIndex.load (std::memory_order_acquire);
+                if (learnIdx >= 0 && learnIdx < numLearnableParams)
+                {
+                    if (learningParamIndex.compare_exchange_strong (learnIdx, -1, std::memory_order_acq_rel))
+                        midiCCBindings[static_cast<size_t> (learnIdx)].store (ccNum, std::memory_order_release);
+                }
+
+                bool matchedLearned = false;
+                for (int i = 0; i < numLearnableParams; ++i)
+                {
+                    if (midiCCBindings[static_cast<size_t> (i)].load (std::memory_order_relaxed) == ccNum)
+                    {
+                        ccUpdateValue[static_cast<size_t> (i)].store (normVal, std::memory_order_release);
+                        ccUpdatePending[static_cast<size_t> (i)].store (true, std::memory_order_release);
+                        matchedLearned = true;
+                    }
+                }
+
+                if (! matchedLearned)
+                {
+                    if (ccNum == 1)
+                    {
+                        modWheelTarget = normVal;
+                        liveModWheel.store (normVal, std::memory_order_relaxed);
+                    }
+                    else if (ccNum == 11)
+                    {
+                        expressionTarget = normVal;
+                        liveExpression.store (normVal, std::memory_order_relaxed);
+                    }
+                }
+            }
+        }
     }
+
+    auto readStageParam = [&] (int idx, const char* paramId) -> float
+    {
+        const auto sIdx = static_cast<size_t> (idx);
+        if (ccUpdatePending[sIdx].load (std::memory_order_acquire) && learnableParams[sIdx] != nullptr)
+            return learnableParams[sIdx]->convertFrom0to1 (ccUpdateValue[sIdx].load (std::memory_order_acquire));
+        return *apvts.getRawParameterValue (paramId);
+    };
 
     int   keyIndex    = static_cast<int> (*apvts.getRawParameterValue ("DRONE_KEY"));
     bool  droneActive = *apvts.getRawParameterValue ("DRONE_ON") > 0.5f;
-    float masterVol   = *apvts.getRawParameterValue ("MASTER_VOL");
-    float droneLevel  = *apvts.getRawParameterValue ("DRONE_LEVEL");
-    float morphX      = *apvts.getRawParameterValue ("MORPH_X");
-    float morphY      = *apvts.getRawParameterValue ("MORPH_Y");
-    float shimmerAmt  = *apvts.getRawParameterValue ("SHIMMER_AMT");
-    float decayAmt    = *apvts.getRawParameterValue ("AMBIENCE_DECAY");
+    float masterVol   = readStageParam (0, "MASTER_VOL");
+    float droneLevel  = readStageParam (1, "DRONE_LEVEL");
+    float shimmerAmt  = readStageParam (2, "SHIMMER_AMT");
+    float decayAmt    = readStageParam (3, "AMBIENCE_DECAY");
+    float ambMix      = readStageParam (4, "AMBIENCE_MIX");
+    float spaceWarp   = readStageParam (5, "SPACE_WARP");
+    float spaceMod    = readStageParam (6, "SPACE_MOD");
+    float spaceDamp   = readStageParam (7, "SPACE_DAMP");
+    float morphX      = readStageParam (8, "MORPH_X");
+    float morphY      = readStageParam (9, "MORPH_Y");
     float autoDuck    = *apvts.getRawParameterValue ("AUTO_DUCK");
-    float ambMix      = *apvts.getRawParameterValue ("AMBIENCE_MIX");
     bool  prayerOn    = *apvts.getRawParameterValue ("PRAYER_MACRO") > 0.5f;
     bool  detectOn    = *apvts.getRawParameterValue ("KEY_DETECT_ON") > 0.5f;
-
-    float spaceWarp   = *apvts.getRawParameterValue ("SPACE_WARP");
-    float spaceMod    = *apvts.getRawParameterValue ("SPACE_MOD");
-    float spaceDamp   = *apvts.getRawParameterValue ("SPACE_DAMP");
 
     int   oscATable    = static_cast<int> (*apvts.getRawParameterValue ("OSC_A_TABLE"));
     float oscAPosBase  = *apvts.getRawParameterValue ("OSC_A_POS");
@@ -420,6 +564,16 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
     morphXSmoothed.setTargetValue (morphX);
     morphYSmoothed.setTargetValue (morphY);
 
+    masterVolSmoothed.setTargetValue (masterVol);
+    wetMixSmoothed.setTargetValue (ambMix);
+    shimmerSmoothed.setTargetValue (shimmerAmt);
+    decaySmoothed.setTargetValue (decayAmt);
+    spaceWarpSmoothed.setTargetValue (spaceWarp);
+    spaceModSmoothed.setTargetValue (spaceMod);
+    spaceDampSmoothed.setTargetValue (spaceDamp);
+    modWheelSmoothed.setTargetValue (modWheelTarget);
+    expressionSmoothed.setTargetValue (expressionTarget);
+
     auto* inL  = totalNumInputChannels > 0 ? buffer.getReadPointer (0) : nullptr;
     auto* inR  = totalNumInputChannels > 1 ? buffer.getReadPointer (1) : inL;
     auto* outL = buffer.getWritePointer (0);
@@ -464,10 +618,20 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         else
             inputEnvelope = envRelease * inputEnvelope + (1.0f - envRelease) * absIn;
 
-        float prayerVal = prayerMacroSmoothed.getNextValue();
-        float curX      = morphXSmoothed.getNextValue();
-        float curY      = juce::jlimit (0.0f, 1.0f, morphYSmoothed.getNextValue() * (1.0f - 0.55f * prayerVal));
-        float dGain     = droneGainSmoothed.getNextValue() * (1.0f + 0.25f * prayerVal);
+        float prayerVal   = prayerMacroSmoothed.getNextValue();
+        float modWheelVal = modWheelSmoothed.getNextValue();
+        float exprVal     = expressionSmoothed.getNextValue();
+        float curX        = morphXSmoothed.getNextValue();
+        float curY        = juce::jlimit (0.0f, 1.0f, (morphYSmoothed.getNextValue() + modWheelVal * 0.48f) * (1.0f - 0.55f * prayerVal));
+        float dGain       = droneGainSmoothed.getNextValue() * (1.0f + 0.25f * prayerVal);
+
+        float curMasterVol = masterVolSmoothed.getNextValue();
+        float curWetBase   = wetMixSmoothed.getNextValue();
+        float curShimmer   = shimmerSmoothed.getNextValue();
+        float curDecay     = decaySmoothed.getNextValue();
+        float curSpaceWarp = spaceWarpSmoothed.getNextValue();
+        float curSpaceMod  = spaceModSmoothed.getNextValue();
+        float curSpaceDamp = spaceDampSmoothed.getNextValue();
 
         // Advance LFO 1 (Wavetable Position Scanner) & LFO 2 (Filter Cutoff Drift)
         float lfo1Val = lfo1.process (lfo1Rate, lfo1Shape);
@@ -596,9 +760,10 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         synthL = std::tanh (synthL * driveGain) / std::tanh (driveGain);
         synthR = std::tanh (synthR * driveGain) / std::tanh (driveGain);
 
-        // Modulated Cutoff: Base Y + ENV 2 Swell + LFO 2 Drift
+        // Modulated Cutoff: Base Y + ENV 2 Swell + LFO 2 Drift, scaled smoothly by CC 11 Expression
+        float exprCutScale = 0.22f + 0.78f * exprVal;
         float modCutoffNorm = juce::jlimit (0.0f, 1.0f,
-            curY + maxEnv2Mod * filterEnvAmt * 0.48f + lfo2Val * lfo2CutAmt * 0.35f);
+            (curY + maxEnv2Mod * filterEnvAmt * 0.48f + lfo2Val * lfo2CutAmt * 0.35f) * exprCutScale);
         float cutoffHz = 130.0f * std::pow (54.0f, modCutoffNorm);
 
         mainMultiFilter.processStereo (synthL, synthR, cutoffHz, filterRes, filterMode);
@@ -647,26 +812,24 @@ void HaloEngineAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, j
         float tankInL = dryL + chorusedL * 0.74f;
         float tankInR = dryR + chorusedR * 0.74f;
 
-        float effDecay   = juce::jlimit (0.0f, 1.0f, decayAmt + 0.12f * prayerVal);
-        float effShimmer = juce::jlimit (0.0f, 1.0f, shimmerAmt + 0.24f * prayerVal);
-        float effDamp    = juce::jlimit (0.0f, 1.0f, spaceDamp + 0.25f * prayerVal);
+        float effDecay   = juce::jlimit (0.0f, 1.0f, curDecay + 0.12f * prayerVal);
+        float effShimmer = juce::jlimit (0.0f, 1.0f, curShimmer + 0.24f * prayerVal + modWheelVal * 0.36f);
+        float effDamp    = juce::jlimit (0.0f, 1.0f, curSpaceDamp + 0.25f * prayerVal);
 
         float wetL = 0.0f;
         float wetR = 0.0f;
         supermassiveTank.processSample (tankInL, tankInR, wetL, wetR,
-                                        effDecay, spaceWarp, spaceMod,
+                                        effDecay, curSpaceWarp, curSpaceMod,
                                         effShimmer, effDamp, stereoWidth);
 
         float duckGain = 1.0f - juce::jlimit (0.0f, 0.72f, inputEnvelope * autoDuck * 4.5f);
-        float finalWetMix = juce::jlimit (0.0f, 1.0f, ambMix + 0.25f * prayerVal) * duckGain;
+        float finalWetMix = juce::jlimit (0.0f, 1.0f, curWetBase + 0.25f * prayerVal) * duckGain;
 
-        static float smMasterVol = 0.85f;
-        static float smWetMix    = 0.64f;
-        smMasterVol += 0.002f * (masterVol - smMasterVol);
-        smWetMix    += 0.002f * (finalWetMix - smWetMix);
+        float exprDynamics = exprVal * (0.35f + 0.65f * exprVal);
+        float masterGain   = curMasterVol * exprDynamics;
 
-        float sumL = (dryL + chorusedL * 0.72f + wetL * smWetMix * 1.15f) * smMasterVol;
-        float sumR = (dryR + chorusedR * 0.72f + wetR * smWetMix * 1.15f) * smMasterVol;
+        float sumL = (dryL + chorusedL * 0.72f + wetL * finalWetMix * 1.15f) * masterGain;
+        float sumR = (dryR + chorusedR * 0.72f + wetR * finalWetMix * 1.15f) * masterGain;
 
         // Warm analog-style soft limiter prevents digital clipping/crackling
         outL[s] = std::tanh (sumL * 0.90f);
@@ -694,14 +857,47 @@ void HaloEngineAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     std::unique_ptr<juce::XmlElement> xml (state.createXml());
-    copyXmlToBinary (*xml, destData);
+    if (xml != nullptr)
+    {
+        auto* bindingsEl = xml->createNewChildElement ("MIDI_CC_BINDINGS");
+        for (int i = 0; i < numLearnableParams; ++i)
+        {
+            int cc = midiCCBindings[static_cast<size_t> (i)].load (std::memory_order_acquire);
+            if (cc >= 0)
+                bindingsEl->setAttribute (learnableParamIds[static_cast<size_t> (i)], cc);
+        }
+        copyXmlToBinary (*xml, destData);
+    }
 }
 
 void HaloEngineAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
     if (xmlState != nullptr && xmlState->hasTagName (apvts.state.getType()))
+    {
+        for (size_t i = 0; i < static_cast<size_t> (numLearnableParams); ++i)
+        {
+            midiCCBindings[i].store (-1, std::memory_order_release);
+            ccUpdatePending[i].store (false, std::memory_order_release);
+        }
+
+        if (auto* bindingsEl = xmlState->getChildByName ("MIDI_CC_BINDINGS"))
+        {
+            for (int i = 0; i < numLearnableParams; ++i)
+            {
+                const char* paramId = learnableParamIds[static_cast<size_t> (i)];
+                if (bindingsEl->hasAttribute (paramId))
+                {
+                    int cc = bindingsEl->getIntAttribute (paramId, -1);
+                    if (cc >= 0 && cc <= 119)
+                        midiCCBindings[static_cast<size_t> (i)].store (cc, std::memory_order_release);
+                }
+            }
+            xmlState->removeChildElement (bindingsEl, true);
+        }
+
         apvts.replaceState (juce::ValueTree::fromXml (*xmlState));
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

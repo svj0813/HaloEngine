@@ -7,7 +7,8 @@
 #include <vector>
 #include <atomic>
 
-class HaloEngineAudioProcessor : public juce::AudioProcessor
+class HaloEngineAudioProcessor : public juce::AudioProcessor,
+                                 private juce::Timer
 {
 public:
     HaloEngineAudioProcessor();
@@ -55,7 +56,26 @@ public:
     static constexpr int scopeSize = 128;
     std::array<std::atomic<float>, scopeSize> scopeSamples {};
 
+    // MIDI CC Integration & MIDI Learn
+    static constexpr int numLearnableParams = 10;
+    static inline const std::array<const char*, numLearnableParams> learnableParamIds {{
+        "MASTER_VOL", "DRONE_LEVEL", "SHIMMER_AMT", "AMBIENCE_DECAY", "AMBIENCE_MIX",
+        "SPACE_WARP", "SPACE_MOD", "SPACE_DAMP", "MORPH_X", "MORPH_Y"
+    }};
+
+    static int getLearnableParamIndex (const juce::String& paramID) noexcept;
+    void startMidiLearn (const juce::String& paramID);
+    void cancelMidiLearn();
+    void clearMidiCC (const juce::String& paramID);
+    int  getMidiCCForParam (const juce::String& paramID) const;
+    bool isLearningParam (const juce::String& paramID) const;
+    bool isAnyMidiLearnActive() const;
+
+    std::atomic<float> liveModWheel   { 0.0f };
+    std::atomic<float> liveExpression { 1.0f };
+
 private:
+    void timerCallback() override;
     void updateDroneFrequencies (int keyIndex, bool snapImmediately);
     void analyzeIncomingPitch();
 
@@ -118,6 +138,25 @@ private:
     juce::SmoothedValue<float> prayerMacroSmoothed;
     juce::SmoothedValue<float> morphXSmoothed;
     juce::SmoothedValue<float> morphYSmoothed;
+
+    juce::SmoothedValue<float> masterVolSmoothed;
+    juce::SmoothedValue<float> wetMixSmoothed;
+    juce::SmoothedValue<float> shimmerSmoothed;
+    juce::SmoothedValue<float> decaySmoothed;
+    juce::SmoothedValue<float> spaceWarpSmoothed;
+    juce::SmoothedValue<float> spaceModSmoothed;
+    juce::SmoothedValue<float> spaceDampSmoothed;
+    juce::SmoothedValue<float> modWheelSmoothed;
+    juce::SmoothedValue<float> expressionSmoothed;
+
+    float modWheelTarget = 0.0f;
+    float expressionTarget = 1.0f;
+
+    std::array<juce::RangedAudioParameter*, numLearnableParams> learnableParams {};
+    std::array<std::atomic<int>, numLearnableParams> midiCCBindings {};
+    std::atomic<int> learningParamIndex { -1 };
+    std::array<std::atomic<float>, numLearnableParams> ccUpdateValue {};
+    std::array<std::atomic<bool>, numLearnableParams> ccUpdatePending {};
 
     std::vector<float> chorusBufL, chorusBufR;
     int chorusWriteIdx = 0;

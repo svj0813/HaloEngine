@@ -3,7 +3,7 @@
 PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     : AudioProcessorEditor (&p),
       audioProcessor (p),
-      morphPad (p.apvts),
+      morphPad (p),
       oscAPreview (p.wavetableBank, juce::Colour (0xff4FD1C5)),
       oscBPreview (p.wavetableBank, juce::Colour (0xffA78BFA)),
       midiKeyboard (p.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
@@ -63,6 +63,7 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     addAndMakeVisible (masterVolLabel);
 
     masterVolAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "MASTER_VOL", masterVolSlider);
+    masterVolSlider.onRightClick = [this] { showMidiLearnMenuForParam (&masterVolSlider, "MASTER_VOL", "MASTER"); };
 
     // ==========================================================================
     // GLOBAL ROOT KEY + OCTAVE BAR (ALWAYS ON SCREEN)
@@ -162,6 +163,14 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     spaceWarpAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_WARP",     spaceWarpSlider);
     spaceModAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_MOD",      spaceModSlider);
     spaceDampAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_DAMP",     spaceDampSlider);
+
+    droneLevelSlider.onRightClick = [this] { showMidiLearnMenuForParam (&droneLevelSlider, "DRONE_LEVEL",    "DRONE LVL"); };
+    shimmerSlider.onRightClick    = [this] { showMidiLearnMenuForParam (&shimmerSlider,    "SHIMMER_AMT",    "SHIMMER"); };
+    decaySlider.onRightClick      = [this] { showMidiLearnMenuForParam (&decaySlider,      "AMBIENCE_DECAY", "TIME"); };
+    mixSlider.onRightClick        = [this] { showMidiLearnMenuForParam (&mixSlider,        "AMBIENCE_MIX",   "MIX"); };
+    spaceWarpSlider.onRightClick  = [this] { showMidiLearnMenuForParam (&spaceWarpSlider,  "SPACE_WARP",     "SIZE"); };
+    spaceModSlider.onRightClick   = [this] { showMidiLearnMenuForParam (&spaceModSlider,   "SPACE_MOD",      "CHORUS"); };
+    spaceDampSlider.onRightClick  = [this] { showMidiLearnMenuForParam (&spaceDampSlider,  "SPACE_DAMP",     "DAMP"); };
 
     // ==========================================================================
     // TAB 1: SYNTH ENGINE CONTROLS
@@ -356,6 +365,41 @@ void PluginEditor::triggerAddSetlistSlotDialog()
     }), false);
 }
 
+void PluginEditor::showMidiLearnMenuForParam (juce::Component* target,
+                                              const juce::String& paramID,
+                                              const juce::String& displayName)
+{
+    int  boundCC  = audioProcessor.getMidiCCForParam (paramID);
+    bool learning = audioProcessor.isLearningParam (paramID);
+
+    juce::String header = displayName;
+    if (learning)
+        header += "  (Waiting for MIDI CC...)";
+    else if (boundCC >= 0)
+        header += "  (Bound: CC " + juce::String (boundCC) + ")";
+
+    juce::PopupMenu menu;
+    menu.addSectionHeader (header);
+    menu.addItem (1, learning ? "Cancel MIDI Learn" : "MIDI Learn");
+    menu.addItem (2, "Clear MIDI CC", boundCC >= 0);
+
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (target),
+                        [this, paramID, learning] (int result)
+    {
+        if (result == 1)
+        {
+            if (learning)
+                audioProcessor.cancelMidiLearn();
+            else
+                audioProcessor.startMidiLearn (paramID);
+        }
+        else if (result == 2)
+        {
+            audioProcessor.clearMidiCC (paramID);
+        }
+    });
+}
+
 void PluginEditor::setActiveTab (int tabIndex)
 {
     currentTab = tabIndex;
@@ -455,6 +499,21 @@ void PluginEditor::timerCallback()
     dronePowerButton.setButtonText (droneOn ? "DRONE: ON" : "DRONE: OFF");
     dronePowerButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff4FD1C5));
     prayerMacroButton.setButtonText (prayerOn ? "SWELL: ON" : "SWELL");
+
+    auto syncLearnState = [this] (MidiLearnableSlider& slider, const char* paramID)
+    {
+        slider.setMidiLearnState (audioProcessor.getMidiCCForParam (paramID),
+                                  audioProcessor.isLearningParam (paramID));
+    };
+
+    syncLearnState (masterVolSlider,  "MASTER_VOL");
+    syncLearnState (droneLevelSlider, "DRONE_LEVEL");
+    syncLearnState (shimmerSlider,    "SHIMMER_AMT");
+    syncLearnState (decaySlider,      "AMBIENCE_DECAY");
+    syncLearnState (mixSlider,        "AMBIENCE_MIX");
+    syncLearnState (spaceWarpSlider,  "SPACE_WARP");
+    syncLearnState (spaceModSlider,   "SPACE_MOD");
+    syncLearnState (spaceDampSlider,  "SPACE_DAMP");
 
     if (currentTab == 0)
     {

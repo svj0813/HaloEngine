@@ -188,10 +188,71 @@ private:
     int warpMode = 0;
 };
 
+class MidiLearnableSlider : public juce::Slider
+{
+public:
+    std::function<void()> onRightClick;
+
+    void setMidiLearnState (int newBoundCC, bool newIsLearning)
+    {
+        if (boundCC != newBoundCC || isLearning != newIsLearning)
+        {
+            boundCC = newBoundCC;
+            isLearning = newIsLearning;
+            repaint();
+        }
+    }
+
+    void mouseDown (const juce::MouseEvent& e) override
+    {
+        if (e.mods.isPopupMenu())
+        {
+            if (onRightClick)
+                onRightClick();
+            return;
+        }
+        juce::Slider::mouseDown (e);
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        juce::Slider::paint (g);
+
+        if (isLearning)
+        {
+            auto b = getLocalBounds().toFloat().reduced (1.5f);
+            g.setColour (juce::Colour (0xffF59E0B).withAlpha (0.85f));
+            g.drawRoundedRectangle (b, 6.0f, 1.4f);
+
+            auto badge = juce::Rectangle<float> (b.getRight() - 36.0f, b.getY() + 1.0f, 35.0f, 12.0f);
+            g.setColour (juce::Colour (0xffF59E0B));
+            g.fillRoundedRectangle (badge, 3.0f);
+            g.setColour (juce::Colour (0xff0B0F17));
+            g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+            g.drawText ("LRN", badge, juce::Justification::centred);
+        }
+        else if (boundCC >= 0)
+        {
+            auto b = getLocalBounds().toFloat();
+            auto badge = juce::Rectangle<float> (b.getRight() - 34.0f, b.getY() + 1.0f, 33.0f, 11.0f);
+            g.setColour (juce::Colour (0xff1E293B).withAlpha (0.92f));
+            g.fillRoundedRectangle (badge, 3.0f);
+            g.setColour (juce::Colour (0xff4FD1C5));
+            g.drawRoundedRectangle (badge, 3.0f, 0.8f);
+            g.setFont (juce::FontOptions (7.5f, juce::Font::bold));
+            g.drawText ("CC" + juce::String (boundCC), badge, juce::Justification::centred);
+        }
+    }
+
+private:
+    int  boundCC = -1;
+    bool isLearning = false;
+};
+
 class MorphPadComponent : public juce::Component
 {
 public:
-    MorphPadComponent (juce::AudioProcessorValueTreeState& state) : apvts (state) {}
+    MorphPadComponent (HaloEngineAudioProcessor& proc) : processor (proc), apvts (proc.apvts) {}
 
     void paint (juce::Graphics& g) override
     {
@@ -202,8 +263,18 @@ public:
         g.setGradientFill (bg);
         g.fillRoundedRectangle (b, 8.0f);
 
-        g.setColour (juce::Colour (0xff232D3F));
-        g.drawRoundedRectangle (b, 8.0f, 1.1f);
+        bool learningX = processor.isLearningParam ("MORPH_X");
+        bool learningY = processor.isLearningParam ("MORPH_Y");
+        if (learningX || learningY)
+        {
+            g.setColour (juce::Colour (0xffF59E0B).withAlpha (0.9f));
+            g.drawRoundedRectangle (b, 8.0f, 1.8f);
+        }
+        else
+        {
+            g.setColour (juce::Colour (0xff232D3F));
+            g.drawRoundedRectangle (b, 8.0f, 1.1f);
+        }
 
         g.setColour (juce::Colour (0xff1B2332));
         for (int i = 1; i < 4; ++i)
@@ -233,12 +304,87 @@ public:
         g.drawEllipse (px - 12.0f, py - 12.0f, 24.0f, 24.0f, 1.4f);
         g.setColour (juce::Colour (0xff4FD1C5));
         g.fillEllipse (px - 5.5f, py - 5.5f, 11.0f, 11.0f);
+
+        int ccX = processor.getMidiCCForParam ("MORPH_X");
+        int ccY = processor.getMidiCCForParam ("MORPH_Y");
+        if (learningX || learningY)
+        {
+            juce::String msg = learningX ? "MIDI LEARN: MOVE CC FOR MORPH X..." : "MIDI LEARN: MOVE CC FOR MORPH Y...";
+            g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
+            g.setColour (juce::Colour (0xffF59E0B));
+            g.drawText (msg, b.reduced (10.0f), juce::Justification::centredBottom);
+        }
+        else if (ccX >= 0 || ccY >= 0)
+        {
+            juce::String tag;
+            if (ccX >= 0) tag += "X:CC" + juce::String (ccX);
+            if (ccX >= 0 && ccY >= 0) tag += "  |  ";
+            if (ccY >= 0) tag += "Y:CC" + juce::String (ccY);
+            g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+            g.setColour (juce::Colour (0xff4FD1C5).withAlpha (0.85f));
+            g.drawText (tag, b.reduced (10.0f), juce::Justification::centredBottom);
+        }
     }
 
-    void mouseDown (const juce::MouseEvent& e) override { updateFromMouse (e); }
-    void mouseDrag (const juce::MouseEvent& e) override { updateFromMouse (e); }
+    void mouseDown (const juce::MouseEvent& e) override
+    {
+        if (e.mods.isPopupMenu())
+        {
+            showAxisContextMenu();
+            return;
+        }
+        updateFromMouse (e);
+    }
+
+    void mouseDrag (const juce::MouseEvent& e) override
+    {
+        if (e.mods.isPopupMenu())
+            return;
+        updateFromMouse (e);
+    }
 
 private:
+    void showAxisContextMenu()
+    {
+        int  ccX = processor.getMidiCCForParam ("MORPH_X");
+        int  ccY = processor.getMidiCCForParam ("MORPH_Y");
+        bool lrnX = processor.isLearningParam ("MORPH_X");
+        bool lrnY = processor.isLearningParam ("MORPH_Y");
+
+        juce::PopupMenu menu;
+        menu.addSectionHeader ("MORPH X (TIMBRE)" + (ccX >= 0 ? " - CC " + juce::String (ccX) : juce::String()));
+        menu.addItem (1, lrnX ? "Cancel MIDI Learn (Morph X)" : "MIDI Learn Morph X");
+        menu.addItem (2, "Clear MIDI CC (Morph X)", ccX >= 0);
+        menu.addSeparator();
+        menu.addSectionHeader ("MORPH Y (BRIGHTNESS)" + (ccY >= 0 ? " - CC " + juce::String (ccY) : juce::String()));
+        menu.addItem (3, lrnY ? "Cancel MIDI Learn (Morph Y)" : "MIDI Learn Morph Y");
+        menu.addItem (4, "Clear MIDI CC (Morph Y)", ccY >= 0);
+
+        menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this),
+                            [this, lrnX, lrnY] (int result)
+        {
+            if (result == 1)
+            {
+                if (lrnX) processor.cancelMidiLearn();
+                else      processor.startMidiLearn ("MORPH_X");
+            }
+            else if (result == 2)
+            {
+                processor.clearMidiCC ("MORPH_X");
+            }
+            else if (result == 3)
+            {
+                if (lrnY) processor.cancelMidiLearn();
+                else      processor.startMidiLearn ("MORPH_Y");
+            }
+            else if (result == 4)
+            {
+                processor.clearMidiCC ("MORPH_Y");
+            }
+            repaint();
+        });
+    }
+
     void updateFromMouse (const juce::MouseEvent& e)
     {
         auto b = getLocalBounds().toFloat().reduced (14.0f);
@@ -253,6 +399,7 @@ private:
         repaint();
     }
 
+    HaloEngineAudioProcessor& processor;
     juce::AudioProcessorValueTreeState& apvts;
 };
 
@@ -273,6 +420,7 @@ private:
     void loadPresetIndex (int newIndex);
     void triggerSavePresetDialog();
     void triggerAddSetlistSlotDialog();
+    void showMidiLearnMenuForParam (juce::Component* target, const juce::String& paramID, const juce::String& displayName);
 
     HaloEngineAudioProcessor& audioProcessor;
     HaloLookAndFeel customLookAndFeel;
@@ -289,7 +437,7 @@ private:
     juce::ComboBox   presetSelector;
     juce::TextButton initPresetButton { "INIT" };
     juce::TextButton savePresetButton { "SAVE" };
-    juce::Slider masterVolSlider;
+    MidiLearnableSlider masterVolSlider;
     juce::Label  masterVolLabel;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterVolAtt;
 
@@ -307,8 +455,8 @@ private:
     juce::TextButton addSongButton { "+ PIN SONG" };
     juce::TextButton removeSongButton { "DEL" };
 
-    juce::Slider droneLevelSlider, shimmerSlider, decaySlider, mixSlider;
-    juce::Slider spaceWarpSlider, spaceModSlider, spaceDampSlider;
+    MidiLearnableSlider droneLevelSlider, shimmerSlider, decaySlider, mixSlider;
+    MidiLearnableSlider spaceWarpSlider, spaceModSlider, spaceDampSlider;
     juce::Label  droneLevelLabel, shimmerLabel, decayLabel, mixLabel;
     juce::Label  spaceWarpLabel, spaceModLabel, spaceDampLabel;
 
