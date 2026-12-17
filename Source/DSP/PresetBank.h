@@ -36,19 +36,19 @@ public:
                 { "SYNTH_DETUNE", 0.44f }, { "SYNTH_WIDTH", 0.95f }, { "SYNTH_GLIDE", 0.45f }, { "SYNTH_ATTACK", 0.28f }, { "SYNTH_RELEASE", 1.75f }
             }},
             { "02 // CATHEDRAL CHOIR", "FACTORY", juce::File(), {
-                { "DRONE_OCTAVE", 1.0f }, { "OSC_A_TABLE", 1.0f }, { "OSC_A_POS", 0.42f }, { "OSC_A_WARP_MODE", 0.0f }, { "OSC_A_WARP", 0.00f }, { "OSC_A_LEVEL", 0.94f },
-                { "OSC_B_TABLE", 1.0f }, { "OSC_B_POS", 0.78f }, { "OSC_B_OCT", 1.0f }, { "OSC_B_LEVEL", 0.74f }, { "AIR_NOISE", 0.42f },
-                { "FILTER_MODE", 2.0f }, { "MORPH_X", 0.55f }, { "MORPH_Y", 0.68f }, { "SYNTH_RES", 0.32f }, { "SYNTH_DRIVE", 0.18f },
+                { "DRONE_OCTAVE", 1.0f }, { "OSC_A_TABLE", 1.0f }, { "OSC_A_POS", 0.42f }, { "OSC_A_WARP_MODE", 0.0f }, { "OSC_A_WARP", 0.00f }, { "OSC_A_LEVEL", 1.00f },
+                { "OSC_B_TABLE", 1.0f }, { "OSC_B_POS", 0.78f }, { "OSC_B_OCT", 1.0f }, { "OSC_B_LEVEL", 0.82f }, { "AIR_NOISE", 0.38f },
+                { "FILTER_MODE", 2.0f }, { "MORPH_X", 0.55f }, { "MORPH_Y", 0.72f }, { "SYNTH_RES", 0.30f }, { "SYNTH_DRIVE", 0.18f },
                 { "FILTER_ENV_AMT", 0.38f }, { "LFO1_RATE", 0.24f }, { "LFO1_SHAPE", 0.0f }, { "LFO1_WT_AMT", 0.48f },
                 { "LFO2_RATE", 0.14f }, { "LFO2_SHAPE", 2.0f }, { "LFO2_CUT_AMT", 0.24f },
                 { "SHIMMER_AMT", 0.66f }, { "AMBIENCE_DECAY", 0.93f }, { "SPACE_WARP", 0.88f }, { "SPACE_MOD", 0.68f }, { "SPACE_DAMP", 0.34f }, { "AMBIENCE_MIX", 0.68f },
-                { "VOICE_SUB", 0.35f }, { "VOICE_ROOT", 0.84f }, { "VOICE_FIFTH", 0.80f }, { "VOICE_OCT", 0.86f }, { "VOICE_NINTH", 0.74f }, { "VOICE_HIGH", 0.58f },
+                { "VOICE_SUB", 0.42f }, { "VOICE_ROOT", 0.88f }, { "VOICE_FIFTH", 0.82f }, { "VOICE_OCT", 0.86f }, { "VOICE_NINTH", 0.74f }, { "VOICE_HIGH", 0.58f },
                 { "SYNTH_DETUNE", 0.56f }, { "SYNTH_WIDTH", 0.96f }, { "SYNTH_GLIDE", 0.65f }, { "SYNTH_ATTACK", 0.55f }, { "SYNTH_RELEASE", 2.10f }
             }},
             { "03 // SUPERSAW HORIZON", "FACTORY", juce::File(), {
-                { "DRONE_OCTAVE", 0.0f }, { "OSC_A_TABLE", 3.0f }, { "OSC_A_POS", 0.76f }, { "OSC_A_WARP_MODE", 1.0f }, { "OSC_A_WARP", 0.35f }, { "OSC_A_LEVEL", 0.92f },
-                { "OSC_B_TABLE", 0.0f }, { "OSC_B_POS", 0.88f }, { "OSC_B_OCT", 1.0f }, { "OSC_B_LEVEL", 0.76f }, { "AIR_NOISE", 0.22f },
-                { "FILTER_MODE", 0.0f }, { "MORPH_X", 0.72f }, { "MORPH_Y", 0.62f }, { "SYNTH_RES", 0.36f }, { "SYNTH_DRIVE", 0.34f },
+                { "DRONE_OCTAVE", 0.0f }, { "OSC_A_TABLE", 3.0f }, { "OSC_A_POS", 0.76f }, { "OSC_A_WARP_MODE", 1.0f }, { "OSC_A_WARP", 0.35f }, { "OSC_A_LEVEL", 0.88f },
+                { "OSC_B_TABLE", 0.0f }, { "OSC_B_POS", 0.88f }, { "OSC_B_OCT", 1.0f }, { "OSC_B_LEVEL", 0.72f }, { "AIR_NOISE", 0.22f },
+                { "FILTER_MODE", 0.0f }, { "MORPH_X", 0.72f }, { "MORPH_Y", 0.60f }, { "SYNTH_RES", 0.30f }, { "SYNTH_DRIVE", 0.28f },
                 { "FILTER_ENV_AMT", 0.45f }, { "LFO1_RATE", 0.48f }, { "LFO1_SHAPE", 1.0f }, { "LFO1_WT_AMT", 0.36f },
                 { "LFO2_RATE", 0.22f }, { "LFO2_SHAPE", 0.0f }, { "LFO2_CUT_AMT", 0.28f },
                 { "SHIMMER_AMT", 0.58f }, { "AMBIENCE_DECAY", 0.88f }, { "SPACE_WARP", 0.78f }, { "SPACE_MOD", 0.64f }, { "SPACE_DAMP", 0.38f }, { "AMBIENCE_MIX", 0.58f },
@@ -76,9 +76,9 @@ public:
                 { "SYNTH_DETUNE", 0.46f }, { "SYNTH_WIDTH", 0.96f }, { "SYNTH_GLIDE", 0.30f }, { "SYNTH_ATTACK", 0.08f }, { "SYNTH_RELEASE", 2.30f }
             }},
             { "06 // VELVET SANCTUARY", "FACTORY", juce::File(), {
-                { "DRONE_OCTAVE", 0.0f }, { "OSC_A_TABLE", 0.0f }, { "OSC_A_POS", 0.36f }, { "OSC_A_WARP_MODE", 0.0f }, { "OSC_A_WARP", 0.00f }, { "OSC_A_LEVEL", 0.92f },
-                { "OSC_B_TABLE", 1.0f }, { "OSC_B_POS", 0.32f }, { "OSC_B_OCT", 1.0f }, { "OSC_B_LEVEL", 0.68f }, { "AIR_NOISE", 0.20f },
-                { "FILTER_MODE", 0.0f }, { "MORPH_X", 0.42f }, { "MORPH_Y", 0.56f }, { "SYNTH_RES", 0.22f }, { "SYNTH_DRIVE", 0.28f },
+                { "DRONE_OCTAVE", 0.0f }, { "OSC_A_TABLE", 0.0f }, { "OSC_A_POS", 0.36f }, { "OSC_A_WARP_MODE", 0.0f }, { "OSC_A_WARP", 0.00f }, { "OSC_A_LEVEL", 0.94f },
+                { "OSC_B_TABLE", 1.0f }, { "OSC_B_POS", 0.32f }, { "OSC_B_OCT", 1.0f }, { "OSC_B_LEVEL", 0.74f }, { "AIR_NOISE", 0.20f },
+                { "FILTER_MODE", 0.0f }, { "MORPH_X", 0.42f }, { "MORPH_Y", 0.60f }, { "SYNTH_RES", 0.22f }, { "SYNTH_DRIVE", 0.28f },
                 { "FILTER_ENV_AMT", 0.28f }, { "LFO1_RATE", 0.22f }, { "LFO1_SHAPE", 0.0f }, { "LFO1_WT_AMT", 0.24f },
                 { "LFO2_RATE", 0.12f }, { "LFO2_SHAPE", 0.0f }, { "LFO2_CUT_AMT", 0.18f },
                 { "SHIMMER_AMT", 0.52f }, { "AMBIENCE_DECAY", 0.86f }, { "SPACE_WARP", 0.74f }, { "SPACE_MOD", 0.52f }, { "SPACE_DAMP", 0.42f }, { "AMBIENCE_MIX", 0.56f },

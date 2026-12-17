@@ -240,11 +240,11 @@ public:
         // the width, capped at unity so the image never flips or cancels in mono.
         float mid  = 0.5f * (sumL + sumR);
         float side = 0.5f * (sumL - sumR);
-        const float bassCoeff = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 160.0f
+        const float bassCoeff = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 170.0f
                                                  / static_cast<float> (sampleRate));
         sideLowState += bassCoeff * (side - sideLowState);
-        float sideHigh = (side - sideLowState) * (0.42f + 0.58f * juce::jlimit (0.0f, 1.0f, width));
-        float warmMid = mid + sideLowState * 0.22f;
+        float sideHigh = (side - sideLowState) * (0.35f + 0.75f * juce::jlimit (0.0f, 1.0f, width));
+        float warmMid = mid + sideLowState * 0.16f;
         outL = warmMid + sideHigh;
         outR = warmMid - sideHigh;
     }

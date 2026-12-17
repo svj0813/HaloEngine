@@ -178,6 +178,9 @@ private:
     juce::SmoothedValue<float> warmDriveSmoothed;
     juce::SmoothedValue<float> modWheelSmoothed;
     juce::SmoothedValue<float> expressionSmoothed;
+    juce::SmoothedValue<float> oscAWarpSmoothed;
+    juce::SmoothedValue<float> filterEnvAmtSmoothed;
+    std::array<juce::SmoothedValue<float>, numVoices> voiceLevelSmoothed;
 
     float modWheelTarget = 0.0f;
     float expressionTarget = 1.0f;
