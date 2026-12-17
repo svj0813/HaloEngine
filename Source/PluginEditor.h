@@ -6,26 +6,41 @@
 #include "DSP/SetlistManager.h"
 #include <array>
 #include <deque>
+#include <vector>
 
-class HaloLookAndFeel : public juce::LookAndFeel_V4
+namespace HaloPalette
+{
+    inline const juce::Colour obsidian   { 0xff0E0E10 };
+    inline const juce::Colour charcoal   { 0xff161619 };
+    inline const juce::Colour recessed   { 0xff0A0A0C };
+    inline const juce::Colour hairline   { 0xff26262B };
+    inline const juce::Colour boneWhite  { 0xffF2EFE9 };
+    inline const juce::Colour mutedText  { 0xff8E8C88 };
+    inline const juce::Colour dimText    { 0xff5A5855 };
+    inline const juce::Colour amberGold  { 0xffD99B52 };
+    inline const juce::Colour amberSoft  { 0xffE6B87A };
+}
+
+class BoutiqueLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
-    HaloLookAndFeel()
+    BoutiqueLookAndFeel()
     {
-        setColour (juce::Slider::thumbColourId, juce::Colour (0xff5EEAD4));
-        setColour (juce::Slider::rotarySliderFillColourId, juce::Colour (0xff5EEAD4));
-        setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0x22FFFFFF));
-        setColour (juce::TextButton::buttonColourId, juce::Colour (0x70111622));
-        setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff5EEAD4));
-        setColour (juce::TextButton::textColourOffId, juce::Colour (0xff94A3B8));
-        setColour (juce::TextButton::textColourOnId, juce::Colour (0xff07090E));
-        setColour (juce::ComboBox::backgroundColourId, juce::Colour (0x8010141F));
-        setColour (juce::ComboBox::textColourId, juce::Colour (0xffE2E8F0));
-        setColour (juce::ComboBox::outlineColourId, juce::Colour (0x1EFFFFFF));
-        setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff0D111A));
-        setColour (juce::PopupMenu::textColourId, juce::Colour (0xffE2E8F0));
-        setColour (juce::PopupMenu::highlightedBackgroundColourId, juce::Colour (0xff5EEAD4));
-        setColour (juce::PopupMenu::highlightedTextColourId, juce::Colour (0xff07090E));
+        setColour (juce::Slider::thumbColourId, HaloPalette::boneWhite);
+        setColour (juce::Slider::rotarySliderFillColourId, HaloPalette::boneWhite);
+        setColour (juce::Slider::rotarySliderOutlineColourId, HaloPalette::hairline);
+        setColour (juce::TextButton::buttonColourId, HaloPalette::charcoal);
+        setColour (juce::TextButton::buttonOnColourId, HaloPalette::boneWhite);
+        setColour (juce::TextButton::textColourOffId, HaloPalette::mutedText);
+        setColour (juce::TextButton::textColourOnId, HaloPalette::obsidian);
+        setColour (juce::ComboBox::backgroundColourId, HaloPalette::charcoal);
+        setColour (juce::ComboBox::textColourId, HaloPalette::boneWhite);
+        setColour (juce::ComboBox::outlineColourId, HaloPalette::hairline);
+        setColour (juce::PopupMenu::backgroundColourId, HaloPalette::charcoal);
+        setColour (juce::PopupMenu::textColourId, HaloPalette::boneWhite);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, HaloPalette::amberGold);
+        setColour (juce::PopupMenu::highlightedTextColourId, HaloPalette::obsidian);
+        setColour (juce::ScrollBar::thumbColourId, HaloPalette::hairline);
     }
 
     void drawButtonBackground (juce::Graphics& g, juce::Button& button,
@@ -36,17 +51,15 @@ public:
         auto b = button.getLocalBounds().toFloat().reduced (0.5f);
         auto base = backgroundColour;
         if (shouldDrawButtonAsDown)
-            base = base.brighter (0.18f);
+            base = base.brighter (0.14f);
         else if (shouldDrawButtonAsHighlighted)
-            base = base.brighter (0.10f);
+            base = base.brighter (0.07f);
 
         g.setColour (base);
-        g.fillRoundedRectangle (b, 5.0f);
+        g.fillRoundedRectangle (b, 2.0f);
 
-        g.setColour (button.getToggleState()
-                         ? juce::Colour (0x44FFFFFF)
-                         : juce::Colour (0x14FFFFFF));
-        g.drawRoundedRectangle (b, 5.0f, 0.8f);
+        g.setColour (button.getToggleState() ? HaloPalette::boneWhite.withAlpha (0.45f) : HaloPalette::hairline);
+        g.drawRoundedRectangle (b, 2.0f, 1.0f);
     }
 
     void drawComboBox (juce::Graphics& g, int width, int height, bool,
@@ -54,17 +67,17 @@ public:
     {
         auto b = juce::Rectangle<float> (0.0f, 0.0f, static_cast<float> (width), static_cast<float> (height)).reduced (0.5f);
         g.setColour (box.findColour (juce::ComboBox::backgroundColourId));
-        g.fillRoundedRectangle (b, 5.0f);
+        g.fillRoundedRectangle (b, 2.0f);
         g.setColour (box.findColour (juce::ComboBox::outlineColourId));
-        g.drawRoundedRectangle (b, 5.0f, 0.8f);
+        g.drawRoundedRectangle (b, 2.0f, 1.0f);
 
         juce::Path arrow;
-        float cx = static_cast<float> (width) - 12.0f;
+        float cx = static_cast<float> (width) - 11.0f;
         float cy = static_cast<float> (height) * 0.5f;
-        arrow.startNewSubPath (cx - 3.5f, cy - 1.5f);
-        arrow.lineTo (cx, cy + 2.2f);
-        arrow.lineTo (cx + 3.5f, cy - 1.5f);
-        g.setColour (juce::Colour (0xff94A3B8));
+        arrow.startNewSubPath (cx - 3.2f, cy - 1.5f);
+        arrow.lineTo (cx, cy + 2.0f);
+        arrow.lineTo (cx + 3.2f, cy - 1.5f);
+        g.setColour (HaloPalette::mutedText);
         g.strokePath (arrow, juce::PathStrokeType (1.3f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
 
@@ -72,54 +85,77 @@ public:
                            float sliderPosProportional, float rotaryStartAngle,
                            float rotaryEndAngle, juce::Slider& slider) override
     {
-        auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (4.0f);
+        auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (3.5f);
         auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-        auto cx = bounds.getCentreX();
-        auto cy = bounds.getCentreY();
-        auto toAngle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
-        auto lineW = juce::jlimit (1.8f, 2.8f, radius * 0.11f);
-        auto arcRadius = radius - lineW * 0.8f;
+        if (radius < 6.0f)
+            return;
 
-        auto accent = slider.findColour (juce::Slider::rotarySliderFillColourId);
+        const float cx = bounds.getCentreX();
+        const float cy = bounds.getCentreY();
+        const float toAngle = rotaryStartAngle + sliderPosProportional * (rotaryEndAngle - rotaryStartAngle);
+        const float arcRadius = radius - 1.5f;
+        const auto accent = slider.findColour (juce::Slider::rotarySliderFillColourId);
+        const bool isPrimary = static_cast<bool> (slider.getProperties().getWithDefault ("isPrimaryMacro", false));
 
-        // Minimalist muted track arc
-        juce::Path backgroundArc;
-        backgroundArc.addCentredArc (cx, cy, arcRadius, arcRadius, 0.0f,
-                                     rotaryStartAngle, rotaryEndAngle, true);
-        g.setColour (juce::Colour (0x1CFFFFFF));
-        g.strokePath (backgroundArc, juce::PathStrokeType (lineW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        // 270-degree crisp 1.5px open track arc
+        juce::Path trackArc;
+        trackArc.addCentredArc (cx, cy, arcRadius, arcRadius, 0.0f,
+                                rotaryStartAngle, rotaryEndAngle, true);
+        g.setColour (HaloPalette::hairline.brighter (0.18f));
+        g.strokePath (trackArc, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // Soft luminescent outer arc halo + crisp active arc
+        // Crisp 1.5px bone-white / amber active arc
         if (slider.isEnabled() && sliderPosProportional > 0.002f)
         {
             juce::Path valueArc;
             valueArc.addCentredArc (cx, cy, arcRadius, arcRadius, 0.0f,
                                     rotaryStartAngle, toAngle, true);
-            g.setColour (accent.withAlpha (0.16f));
-            g.strokePath (valueArc, juce::PathStrokeType (lineW * 3.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
             g.setColour (accent);
-            g.strokePath (valueArc, juce::PathStrokeType (lineW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.strokePath (valueArc, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
         }
 
-        // Matte obsidian hardware dial cap with hairline rim & radial indicator pip
-        auto knobRadius = arcRadius - lineW * 1.9f;
-        if (knobRadius > 4.0f)
+        const float knobRadius = arcRadius - 4.2f;
+        if (knobRadius > 3.5f)
         {
-            juce::ColourGradient grad (juce::Colour (0xff1A202C), cx, cy - knobRadius,
-                                       juce::Colour (0xff0B0E14), cx, cy + knobRadius, false);
-            g.setGradientFill (grad);
-            g.fillEllipse (cx - knobRadius, cy - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f);
+            const float dirAngle = toAngle - juce::MathConstants<float>::halfPi;
+            const float dotX = cx + (knobRadius * 0.65f) * std::cos (dirAngle);
+            const float dotY = cy + (knobRadius * 0.65f) * std::sin (dirAngle);
 
-            g.setColour (juce::Colour (0x18FFFFFF));
-            g.drawEllipse (cx - knobRadius, cy - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f, 0.9f);
+            if (isPrimary)
+            {
+                // Solid filled white/amber active hardware knob for primary macros
+                juce::ColourGradient capGrad (accent.brighter (0.08f), cx, cy - knobRadius,
+                                              accent.darker (0.16f), cx, cy + knobRadius, false);
+                g.setGradientFill (capGrad);
+                g.fillEllipse (cx - knobRadius, cy - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f);
 
-            float dirAngle = toAngle - juce::MathConstants<float>::halfPi;
-            juce::Point<float> innerPt (cx + (knobRadius * 0.36f) * std::cos (dirAngle),
-                                        cy + (knobRadius * 0.36f) * std::sin (dirAngle));
-            juce::Point<float> outerPt (cx + (knobRadius * 0.78f) * std::cos (dirAngle),
-                                        cy + (knobRadius * 0.78f) * std::sin (dirAngle));
-            g.setColour (accent.brighter (0.25f));
-            g.drawLine (innerPt.x, innerPt.y, outerPt.x, outerPt.y, 1.6f);
+                g.setColour (HaloPalette::obsidian.withAlpha (0.55f));
+                g.drawEllipse (cx - knobRadius, cy - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f, 1.0f);
+
+                // Subtle center dot & crisp radial position dot
+                g.setColour (HaloPalette::obsidian.withAlpha (0.35f));
+                g.fillEllipse (cx - 1.3f, cy - 1.3f, 2.6f, 2.6f);
+
+                g.setColour (HaloPalette::obsidian);
+                g.fillEllipse (dotX - 1.9f, dotY - 1.9f, 3.8f, 3.8f);
+            }
+            else
+            {
+                // Matte charcoal precision dial with subtle center dot & crisp position dot
+                juce::ColourGradient capGrad (juce::Colour (0xff1E1E23), cx, cy - knobRadius,
+                                              juce::Colour (0xff111114), cx, cy + knobRadius, false);
+                g.setGradientFill (capGrad);
+                g.fillEllipse (cx - knobRadius, cy - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f);
+
+                g.setColour (HaloPalette::hairline.brighter (0.12f));
+                g.drawEllipse (cx - knobRadius, cy - knobRadius, knobRadius * 2.0f, knobRadius * 2.0f, 1.0f);
+
+                g.setColour (HaloPalette::dimText);
+                g.fillEllipse (cx - 1.2f, cy - 1.2f, 2.4f, 2.4f);
+
+                g.setColour (accent);
+                g.fillEllipse (dotX - 1.7f, dotY - 1.7f, 3.4f, 3.4f);
+            }
         }
     }
 
@@ -130,112 +166,30 @@ public:
         auto accent = slider.findColour (juce::Slider::thumbColourId);
         if (style == juce::Slider::LinearVertical)
         {
-            float trackW = 5.0f;
-            float cx = x + width * 0.5f;
-            g.setColour (juce::Colour (0xff171E2B));
-            g.fillRoundedRectangle (cx - trackW * 0.5f, static_cast<float> (y), trackW, static_cast<float> (height), 2.5f);
+            const float cx = x + width * 0.5f;
+            const float trackW = 4.0f;
 
-            float fillTop = sliderPos;
-            float fillH = (y + height) - fillTop;
+            // Vertical recessed fader track
+            g.setColour (HaloPalette::recessed);
+            g.fillRoundedRectangle (cx - trackW * 0.5f, static_cast<float> (y), trackW, static_cast<float> (height), 1.0f);
+            g.setColour (HaloPalette::hairline);
+            g.drawRoundedRectangle (cx - trackW * 0.5f, static_cast<float> (y), trackW, static_cast<float> (height), 1.0f, 0.8f);
+
+            const float fillTop = sliderPos;
+            const float fillH = (y + height) - fillTop;
             if (fillH > 0.0f)
             {
-                g.setColour (accent.withAlpha (0.85f));
-                g.fillRoundedRectangle (cx - trackW * 0.5f, fillTop, trackW, fillH, 2.5f);
+                g.setColour (accent.withAlpha (0.72f));
+                g.fillRect (cx - 1.0f, fillTop, 2.0f, fillH);
             }
 
-            g.setColour (juce::Colour (0xffE2E8F0));
-            g.fillRoundedRectangle (cx - 9.0f, sliderPos - 3.5f, 18.0f, 7.0f, 2.5f);
-            g.setColour (accent);
-            g.drawRoundedRectangle (cx - 9.0f, sliderPos - 3.5f, 18.0f, 7.0f, 2.5f, 1.1f);
+            // Crisp bone-white horizontal thumb bar
+            g.setColour (HaloPalette::boneWhite);
+            g.fillRoundedRectangle (cx - 9.0f, sliderPos - 2.5f, 18.0f, 5.0f, 1.0f);
+            g.setColour (HaloPalette::obsidian);
+            g.drawHorizontalLine (static_cast<int> (sliderPos), cx - 6.0f, cx + 6.0f);
         }
     }
-};
-
-class WavetablePreviewComponent : public juce::Component
-{
-public:
-    WavetablePreviewComponent (const WavetableBank& bankRef, juce::Colour accentCol)
-        : bank (bankRef), accent (accentCol) {}
-
-    void updateState (int newTable, float newPos, float newWarp, int newWarpMode)
-    {
-        if (tableIdx != newTable || std::abs (wtPos - newPos) > 0.002f
-            || std::abs (warpAmt - newWarp) > 0.002f || warpMode != newWarpMode)
-        {
-            tableIdx = newTable;
-            wtPos = newPos;
-            warpAmt = newWarp;
-            warpMode = newWarpMode;
-            repaint();
-        }
-    }
-
-    void paint (juce::Graphics& g) override
-    {
-        auto b = getLocalBounds().toFloat();
-        g.setColour (juce::Colour (0xff0B0F17));
-        g.fillRoundedRectangle (b, 6.0f);
-        g.setColour (juce::Colour (0xff232D3F));
-        g.drawRoundedRectangle (b, 6.0f, 1.0f);
-
-        g.setColour (juce::Colour (0xff1A2232));
-        g.drawHorizontalLine (static_cast<int> (b.getCentreY()), b.getX() + 4.0f, b.getRight() - 4.0f);
-
-        for (int layer = 2; layer >= 1; --layer)
-        {
-            float ghostPos = juce::jlimit (0.0f, 1.0f, wtPos + layer * 0.08f);
-            juce::Path ghostPath;
-            const int pts = 64;
-            for (int i = 0; i < pts; ++i)
-            {
-                float normX = static_cast<float> (i) / static_cast<float> (pts - 1);
-                float sample = bank.getPreviewSample (tableIdx, ghostPos, normX);
-                float px = b.getX() + 5.0f + normX * (b.getWidth() - 10.0f);
-                float py = b.getCentreY() - sample * (b.getHeight() * 0.34f) - layer * 2.5f;
-                if (i == 0) ghostPath.startNewSubPath (px, py);
-                else ghostPath.lineTo (px, py);
-            }
-            g.setColour (accent.withAlpha (0.14f / static_cast<float> (layer)));
-            g.strokePath (ghostPath, juce::PathStrokeType (1.0f));
-        }
-
-        juce::Path wavePath;
-        const int steps = 96;
-        for (int i = 0; i < steps; ++i)
-        {
-            double p = static_cast<double> (i) / static_cast<double> (steps - 1);
-            double warpedP = p;
-            if (warpAmt > 0.001f && warpMode == 1)
-            {
-                double pivot = 0.5 - warpAmt * 0.42;
-                warpedP = (p < pivot) ? (0.5 * (p / pivot)) : (0.5 + 0.5 * ((p - pivot) / (1.0 - pivot)));
-            }
-            else if (warpAmt > 0.001f && warpMode == 2)
-            {
-                double synced = p * (1.0 + warpAmt * 2.5);
-                warpedP = synced - std::floor (synced);
-            }
-
-            float sample = bank.getPreviewSample (tableIdx, wtPos, static_cast<float> (warpedP));
-            float px = b.getX() + 5.0f + static_cast<float> (p) * (b.getWidth() - 10.0f);
-            float py = b.getCentreY() - sample * (b.getHeight() * 0.38f);
-            if (i == 0) wavePath.startNewSubPath (px, py);
-            else wavePath.lineTo (px, py);
-        }
-
-        g.setColour (accent.withAlpha (0.28f));
-        g.strokePath (wavePath, juce::PathStrokeType (3.5f));
-        g.setColour (accent);
-        g.strokePath (wavePath, juce::PathStrokeType (1.6f));
-    }
-
-private:
-    const WavetableBank& bank;
-    juce::Colour accent;
-    int tableIdx = 0;
-    float wtPos = 0.5f;
-    float warpAmt = 0.0f;
-    int warpMode = 0;
 };
 
 class MidiLearnableSlider : public juce::Slider
@@ -270,25 +224,26 @@ public:
 
         if (isLearning)
         {
-            auto b = getLocalBounds().toFloat().reduced (1.5f);
-            g.setColour (juce::Colour (0xffF59E0B).withAlpha (0.85f));
-            g.drawRoundedRectangle (b, 6.0f, 1.4f);
+            auto b = getLocalBounds().toFloat().reduced (1.0f);
+            g.setColour (HaloPalette::amberGold);
+            g.drawRoundedRectangle (b, 2.0f, 1.2f);
 
-            auto badge = juce::Rectangle<float> (b.getRight() - 36.0f, b.getY() + 1.0f, 35.0f, 12.0f);
-            g.setColour (juce::Colour (0xffF59E0B));
-            g.fillRoundedRectangle (badge, 3.0f);
-            g.setColour (juce::Colour (0xff0B0F17));
-            g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+            auto badge = juce::Rectangle<float> (b.getRight() - 32.0f, b.getY() + 1.0f, 31.0f, 11.0f);
+            g.setColour (HaloPalette::amberGold);
+            g.fillRoundedRectangle (badge, 1.5f);
+            g.setColour (HaloPalette::obsidian);
+            g.setFont (juce::FontOptions (7.8f, juce::Font::bold));
             g.drawText ("LRN", badge, juce::Justification::centred);
         }
         else if (boundCC >= 0)
         {
             auto b = getLocalBounds().toFloat();
-            auto badge = juce::Rectangle<float> (b.getRight() - 34.0f, b.getY() + 1.0f, 33.0f, 11.0f);
-            g.setColour (juce::Colour (0xff1E293B).withAlpha (0.92f));
-            g.fillRoundedRectangle (badge, 3.0f);
-            g.setColour (juce::Colour (0xff4FD1C5));
-            g.drawRoundedRectangle (badge, 3.0f, 0.8f);
+            auto badge = juce::Rectangle<float> (b.getRight() - 32.0f, b.getY() + 1.0f, 31.0f, 11.0f);
+            g.setColour (HaloPalette::charcoal);
+            g.fillRoundedRectangle (badge, 1.5f);
+            g.setColour (HaloPalette::hairline);
+            g.drawRoundedRectangle (badge, 1.5f, 0.8f);
+            g.setColour (HaloPalette::amberGold);
             g.setFont (juce::FontOptions (7.5f, juce::Font::bold));
             g.drawText ("CC" + juce::String (boundCC), badge, juce::Justification::centred);
         }
@@ -297,6 +252,93 @@ public:
 private:
     int  boundCC = -1;
     bool isLearning = false;
+};
+
+class WavetablePreviewComponent : public juce::Component
+{
+public:
+    WavetablePreviewComponent (const WavetableBank& bankRef, juce::Colour accentCol)
+        : bank (bankRef), accent (accentCol) {}
+
+    void updateState (int newTable, float newPos, float newWarp, int newWarpMode)
+    {
+        if (tableIdx != newTable || std::abs (wtPos - newPos) > 0.002f
+            || std::abs (warpAmt - newWarp) > 0.002f || warpMode != newWarpMode)
+        {
+            tableIdx = newTable;
+            wtPos = newPos;
+            warpAmt = newWarp;
+            warpMode = newWarpMode;
+            repaint();
+        }
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        auto b = getLocalBounds().toFloat();
+        g.setColour (HaloPalette::recessed);
+        g.fillRoundedRectangle (b, 2.0f);
+        g.setColour (HaloPalette::hairline);
+        g.drawRoundedRectangle (b, 2.0f, 1.0f);
+
+        g.setColour (HaloPalette::hairline.withAlpha (0.65f));
+        g.drawHorizontalLine (static_cast<int> (b.getCentreY()), b.getX() + 4.0f, b.getRight() - 4.0f);
+
+        for (int layer = 2; layer >= 1; --layer)
+        {
+            float ghostPos = juce::jlimit (0.0f, 1.0f, wtPos + layer * 0.08f);
+            juce::Path ghostPath;
+            const int pts = 64;
+            for (int i = 0; i < pts; ++i)
+            {
+                float normX = static_cast<float> (i) / static_cast<float> (pts - 1);
+                float sample = bank.getPreviewSample (tableIdx, ghostPos, normX);
+                float px = b.getX() + 5.0f + normX * (b.getWidth() - 10.0f);
+                float py = b.getCentreY() - sample * (b.getHeight() * 0.34f) - layer * 2.2f;
+                if (i == 0) ghostPath.startNewSubPath (px, py);
+                else ghostPath.lineTo (px, py);
+            }
+            g.setColour (accent.withAlpha (0.16f / static_cast<float> (layer)));
+            g.strokePath (ghostPath, juce::PathStrokeType (1.0f));
+        }
+
+        juce::Path wavePath;
+        const int steps = 96;
+        for (int i = 0; i < steps; ++i)
+        {
+            double p = static_cast<double> (i) / static_cast<double> (steps - 1);
+            double warpedP = p;
+            if (warpAmt > 0.001f && warpMode == 1)
+            {
+                double pivot = 0.5 - warpAmt * 0.42;
+                warpedP = (p < pivot) ? (0.5 * (p / pivot)) : (0.5 + 0.5 * ((p - pivot) / (1.0 - pivot)));
+            }
+            else if (warpAmt > 0.001f && warpMode == 2)
+            {
+                double synced = p * (1.0 + warpAmt * 2.5);
+                warpedP = synced - std::floor (synced);
+            }
+
+            float sample = bank.getPreviewSample (tableIdx, wtPos, static_cast<float> (warpedP));
+            float px = b.getX() + 5.0f + static_cast<float> (p) * (b.getWidth() - 10.0f);
+            float py = b.getCentreY() - sample * (b.getHeight() * 0.38f);
+            if (i == 0) wavePath.startNewSubPath (px, py);
+            else wavePath.lineTo (px, py);
+        }
+
+        g.setColour (accent.withAlpha (0.20f));
+        g.strokePath (wavePath, juce::PathStrokeType (3.0f));
+        g.setColour (accent);
+        g.strokePath (wavePath, juce::PathStrokeType (1.4f));
+    }
+
+private:
+    const WavetableBank& bank;
+    juce::Colour accent;
+    int tableIdx = 0;
+    float wtPos = 0.5f;
+    float warpAmt = 0.0f;
+    int warpMode = 0;
 };
 
 class MorphPadComponent : public juce::Component
@@ -322,17 +364,17 @@ public:
         float mx = *apvts.getRawParameterValue ("MORPH_X");
         float my = *apvts.getRawParameterValue ("MORPH_Y");
 
-        auto b = getLocalBounds().toFloat().reduced (28.0f);
-        if (b.getWidth() > 10.0f && b.getHeight() > 10.0f)
+        auto pad = getLocalBounds().toFloat().reduced (28.0f);
+        if (pad.getWidth() > 10.0f && pad.getHeight() > 10.0f)
         {
-            float px = b.getX() + mx * b.getWidth();
-            float py = b.getBottom() - my * b.getHeight();
+            float px = pad.getX() + mx * pad.getWidth();
+            float py = pad.getBottom() - my * pad.getHeight();
 
             float distMoved = std::hypot (px - lastOrbX, py - lastOrbY);
             if (distMoved > 1.2f || isDragging)
             {
                 trailPoints.push_back ({ px, py, 1.0f });
-                if (trailPoints.size() > 34)
+                if (trailPoints.size() > 36)
                     trailPoints.pop_front();
                 lastOrbX = px;
                 lastOrbY = py;
@@ -362,47 +404,54 @@ public:
         auto pad = b.reduced (28.0f);
         auto centre = b.getCentre();
 
-        // Subtle atmospheric glass dish (borderless, no harsh dev box)
-        float fieldRadius = juce::jmin (b.getWidth(), b.getHeight()) * 0.48f;
-        juce::ColourGradient fieldWash (juce::Colour (0x18304452), centre.x, centre.y,
-                                        juce::Colour (0x00080A0F), centre.x + fieldRadius, centre.y + fieldRadius, true);
-        g.setGradientFill (fieldWash);
-        g.fillEllipse (centre.x - fieldRadius, centre.y - fieldRadius, fieldRadius * 2.0f, fieldRadius * 2.0f);
+        // Warm matte obsidian/charcoal atmospheric surface
+        juce::ColourGradient fieldBg (juce::Colour (0xCC141312), centre.x, centre.y,
+                                      juce::Colour (0xD80B0B0D), b.getBottomRight().x, b.getBottomRight().y, true);
+        g.setGradientFill (fieldBg);
+        g.fillRoundedRectangle (b, 3.0f);
 
-        // Delicate celestial guide rings & center reticle
-        g.setColour (juce::Colour (0x0CFFFFFF));
-        g.drawEllipse (centre.x - fieldRadius * 0.92f, centre.y - fieldRadius * 0.92f,
-                       fieldRadius * 1.84f, fieldRadius * 1.84f, 0.9f);
-        g.drawEllipse (centre.x - fieldRadius * 0.50f, centre.y - fieldRadius * 0.50f,
-                       fieldRadius * 1.00f, fieldRadius * 1.00f, 0.8f);
+        g.setColour (HaloPalette::hairline);
+        g.drawRoundedRectangle (b.reduced (0.5f), 3.0f, 1.0f);
 
-        g.setColour (juce::Colour (0x0EFFFFFF));
-        g.drawHorizontalLine (static_cast<int> (centre.y), centre.x - 14.0f, centre.x + 14.0f);
-        g.drawVerticalLine   (static_cast<int> (centre.x), centre.y - 14.0f, centre.y + 14.0f);
+        // Subtle radial concentric rings
+        float fieldRadius = juce::jmin (b.getWidth(), b.getHeight()) * 0.44f;
+        for (float scale : { 0.36f, 0.68f, 1.00f })
+        {
+            float r = fieldRadius * scale;
+            g.setColour (HaloPalette::boneWhite.withAlpha (0.055f));
+            g.drawEllipse (centre.x - r, centre.y - r, r * 2.0f, r * 2.0f, 1.0f);
+        }
 
-        // Understated boutique corner whispers
-        g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0x64CBD5E1));
-        g.drawText ("BRIGHT",          b.reduced (14.0f), juce::Justification::topLeft);
-        g.drawText ("CRYSTAL / CHIME", b.reduced (14.0f), juce::Justification::topRight);
-        g.drawText ("SILK / WARM",     b.reduced (14.0f), juce::Justification::bottomLeft);
-        g.drawText ("HALO SHIMMER",    b.reduced (14.0f), juce::Justification::bottomRight);
+        // Static center reticle
+        g.setColour (HaloPalette::boneWhite.withAlpha (0.06f));
+        g.drawHorizontalLine (static_cast<int> (centre.y), b.getX() + 18.0f, b.getRight() - 18.0f);
+        g.drawVerticalLine   (static_cast<int> (centre.x), b.getY() + 18.0f, b.getBottom() - 18.0f);
 
         float mx = *apvts.getRawParameterValue ("MORPH_X");
         float my = *apvts.getRawParameterValue ("MORPH_Y");
-        float effY = juce::jlimit (0.0f, 1.0f, my + liveModAmt * 0.25f);
-
         float px = pad.getX() + mx * pad.getWidth();
         float py = pad.getBottom() - my * pad.getHeight();
 
-        // Palette blends from warm silk/teal -> celestial violet/ivory with brightness & shimmer
-        juce::Colour orbTeal   (0xff5EEAD4);
-        juce::Colour orbViolet (0xffA78BFA);
-        juce::Colour orbWarm   (0xffFDE68A);
-        juce::Colour primaryCol = orbTeal.interpolatedWith (orbViolet, mx * 0.55f + effY * 0.25f);
-        juce::Colour coreCol    = primaryCol.interpolatedWith (orbWarm, 0.35f + reactiveEnergy * 0.35f);
+        // Fine crosshair telemetry tracking orb
+        g.setColour (HaloPalette::amberGold.withAlpha (0.14f));
+        g.drawHorizontalLine (static_cast<int> (py), b.getX() + 10.0f, b.getRight() - 10.0f);
+        g.drawVerticalLine   (static_cast<int> (px), b.getY() + 10.0f, b.getBottom() - 10.0f);
 
-        // Fading luminescent motion trail
+        // Corner axis labels
+        g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+        g.setColour (HaloPalette::dimText);
+        g.drawText ("BRIGHT",          b.reduced (12.0f), juce::Justification::topLeft);
+        g.drawText ("CRYSTAL / CHIME", b.reduced (12.0f), juce::Justification::topRight);
+        g.drawText ("SILK / WARM",     b.reduced (12.0f), juce::Justification::bottomLeft);
+        g.drawText ("HALO SHIMMER",    b.reduced (12.0f), juce::Justification::bottomRight);
+
+        // Top-left live telemetry readout
+        g.setFont (juce::FontOptions (8.5f, juce::Font::plain));
+        g.setColour (HaloPalette::mutedText);
+        juce::String telemetry = "MORPHER  //  X " + juce::String (mx, 2) + "   Y " + juce::String (my, 2);
+        g.drawText (telemetry, b.reduced (12.0f).withTrimmedTop (14.0f), juce::Justification::topLeft);
+
+        // Fading luminescent bone-white / amber motion trails
         if (trailPoints.size() >= 2)
         {
             for (size_t i = 1; i < trailPoints.size(); ++i)
@@ -410,56 +459,54 @@ public:
                 const auto& p0 = trailPoints[i - 1];
                 const auto& p1 = trailPoints[i];
                 float alpha = juce::jlimit (0.0f, 1.0f, p1.life);
-                juce::Colour trailCol = orbViolet.interpolatedWith (orbTeal, alpha);
+                juce::Colour trailCol = HaloPalette::amberGold.interpolatedWith (HaloPalette::boneWhite, alpha);
                 g.setColour (trailCol.withAlpha (alpha * 0.22f));
-                g.drawLine (p0.x, p0.y, p1.x, p1.y, 1.5f + alpha * 7.5f);
-                g.setColour (trailCol.brighter (0.4f).withAlpha (alpha * 0.52f));
-                g.drawLine (p0.x, p0.y, p1.x, p1.y, 0.8f + alpha * 2.2f);
+                g.drawLine (p0.x, p0.y, p1.x, p1.y, 1.2f + alpha * 6.0f);
+                g.setColour (trailCol.withAlpha (alpha * 0.60f));
+                g.drawLine (p0.x, p0.y, p1.x, p1.y, 0.8f + alpha * 1.6f);
             }
         }
         for (const auto& tp : trailPoints)
         {
-            float r = 1.8f + tp.life * 4.5f;
-            g.setColour (coreCol.withAlpha (tp.life * 0.32f));
+            float r = 1.4f + tp.life * 3.4f;
+            g.setColour (HaloPalette::amberSoft.withAlpha (tp.life * 0.30f));
             g.fillEllipse (tp.x - r, tp.y - r, r * 2.0f, r * 2.0f);
         }
 
-        // Audio-reactive ambient radial halos
+        // Audio-reactive ambient radial halos (bone-white + warm amber-gold)
         float breathe = 0.5f + 0.5f * std::sin (animPhase * 0.9f);
-        float outerR  = 78.0f + reactiveEnergy * 68.0f + breathe * 8.0f + liveModAmt * 18.0f;
-        juce::ColourGradient outerHalo (primaryCol.withAlpha ((0.20f + reactiveEnergy * 0.22f) * (0.45f + 0.55f * liveExprAmt)),
+        float outerR  = 72.0f + reactiveEnergy * 64.0f + breathe * 7.0f + liveModAmt * 16.0f;
+        juce::ColourGradient outerHalo (HaloPalette::amberGold.withAlpha ((0.20f + reactiveEnergy * 0.24f) * (0.45f + 0.55f * liveExprAmt)),
                                         px, py,
-                                        primaryCol.withAlpha (0.0f),
+                                        HaloPalette::amberGold.withAlpha (0.0f),
                                         px + outerR, py, true);
         g.setGradientFill (outerHalo);
         g.fillEllipse (px - outerR, py - outerR, outerR * 2.0f, outerR * 2.0f);
 
-        // Expanding pulse resonance rings
-        float ring1R = 24.0f + reactiveEnergy * 34.0f + breathe * 5.0f;
-        float ring2R = 40.0f + reactiveEnergy * 54.0f + (1.0f - breathe) * 6.0f;
-        g.setColour (primaryCol.withAlpha (0.14f + reactiveEnergy * 0.24f));
+        float ring1R = 22.0f + reactiveEnergy * 30.0f + breathe * 4.5f;
+        float ring2R = 38.0f + reactiveEnergy * 48.0f + (1.0f - breathe) * 5.0f;
+        g.setColour (HaloPalette::amberGold.withAlpha (0.18f + reactiveEnergy * 0.26f));
         g.drawEllipse (px - ring2R, py - ring2R, ring2R * 2.0f, ring2R * 2.0f, 1.0f);
-        g.setColour (coreCol.withAlpha (0.28f + reactiveEnergy * 0.34f));
-        g.drawEllipse (px - ring1R, py - ring1R, ring1R * 2.0f, ring1R * 2.0f, 1.25f);
+        g.setColour (HaloPalette::boneWhite.withAlpha (0.28f + reactiveEnergy * 0.32f));
+        g.drawEllipse (px - ring1R, py - ring1R, ring1R * 2.0f, ring1R * 2.0f, 1.2f);
 
-        // Inner luminescent corona
-        float coronaR = 24.0f + reactiveEnergy * 14.0f;
-        juce::ColourGradient corona (coreCol.withAlpha (0.55f), px, py,
-                                     primaryCol.withAlpha (0.0f), px + coronaR, py, true);
+        float coronaR = 20.0f + reactiveEnergy * 12.0f;
+        juce::ColourGradient corona (HaloPalette::boneWhite.withAlpha (0.50f), px, py,
+                                     HaloPalette::amberGold.withAlpha (0.0f), px + coronaR, py, true);
         g.setGradientFill (corona);
         g.fillEllipse (px - coronaR, py - coronaR, coronaR * 2.0f, coronaR * 2.0f);
 
-        // Hero Morph Orb
-        float orbR = 8.5f + reactiveEnergy * 2.5f;
-        juce::ColourGradient sphereGrad (juce::Colour (0xffFFFFFF), px - orbR * 0.32f, py - orbR * 0.32f,
-                                         primaryCol.darker (0.15f), px + orbR, py + orbR, true);
+        // Luminous Bone-White / Amber Morph Orb
+        float orbR = 8.0f + reactiveEnergy * 2.2f;
+        juce::ColourGradient sphereGrad (HaloPalette::boneWhite, px - orbR * 0.3f, py - orbR * 0.3f,
+                                         HaloPalette::amberGold, px + orbR, py + orbR, true);
         g.setGradientFill (sphereGrad);
         g.fillEllipse (px - orbR, py - orbR, orbR * 2.0f, orbR * 2.0f);
 
-        g.setColour (juce::Colour (0xCCFFFFFF));
+        g.setColour (HaloPalette::boneWhite);
         g.drawEllipse (px - orbR, py - orbR, orbR * 2.0f, orbR * 2.0f, 1.0f);
 
-        // MIDI Learn / CC Binding status on Morph Field
+        // MIDI Learn / CC Binding indicators
         bool learningX = processor.isLearningParam ("MORPH_X");
         bool learningY = processor.isLearningParam ("MORPH_Y");
         int ccX = processor.getMidiCCForParam ("MORPH_X");
@@ -467,12 +514,12 @@ public:
 
         if (learningX || learningY)
         {
-            g.setColour (juce::Colour (0xffF59E0B).withAlpha (0.85f));
-            g.drawEllipse (px - (orbR + 7.0f), py - (orbR + 7.0f), (orbR + 7.0f) * 2.0f, (orbR + 7.0f) * 2.0f, 1.6f);
+            g.setColour (HaloPalette::amberGold);
+            g.drawEllipse (px - (orbR + 6.0f), py - (orbR + 6.0f), (orbR + 6.0f) * 2.0f, (orbR + 6.0f) * 2.0f, 1.5f);
             juce::String msg = learningX ? "MIDI LEARN: MOVE CC FOR MORPH X..." : "MIDI LEARN: MOVE CC FOR MORPH Y...";
-            g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-            g.setColour (juce::Colour (0xffF59E0B));
-            g.drawText (msg, b.reduced (14.0f), juce::Justification::centredBottom);
+            g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+            g.setColour (HaloPalette::amberGold);
+            g.drawText (msg, b.reduced (12.0f), juce::Justification::centredBottom);
         }
         else if (ccX >= 0 || ccY >= 0)
         {
@@ -480,9 +527,9 @@ public:
             if (ccX >= 0) tag += "X:CC" + juce::String (ccX);
             if (ccX >= 0 && ccY >= 0) tag += "  ·  ";
             if (ccY >= 0) tag += "Y:CC" + juce::String (ccY);
-            g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
-            g.setColour (juce::Colour (0xff5EEAD4).withAlpha (0.80f));
-            g.drawText (tag, b.reduced (14.0f), juce::Justification::centredBottom);
+            g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+            g.setColour (HaloPalette::amberGold.withAlpha (0.85f));
+            g.drawText (tag, b.reduced (12.0f), juce::Justification::centredBottom);
         }
     }
 
@@ -585,6 +632,154 @@ private:
     bool  isDragging = false;
 };
 
+// FLEX-Style Sound Pack Artwork & Clickable Preset Browser Card
+class FlexPackBrowserComponent : public juce::Component,
+                                 private juce::ListBoxModel
+{
+public:
+    std::function<void (int)> onPresetSelected;
+
+    FlexPackBrowserComponent()
+    {
+        artworks[0] = juce::ImageCache::getFromMemory (BinaryData::art_crystal_halo_png,     BinaryData::art_crystal_halo_pngSize);
+        artworks[1] = juce::ImageCache::getFromMemory (BinaryData::art_cathedral_choir_png,  BinaryData::art_cathedral_choir_pngSize);
+        artworks[2] = juce::ImageCache::getFromMemory (BinaryData::art_supersaw_horizon_png, BinaryData::art_supersaw_horizon_pngSize);
+        artworks[3] = juce::ImageCache::getFromMemory (BinaryData::art_bowed_cello_png,      BinaryData::art_bowed_cello_pngSize);
+        artworks[4] = juce::ImageCache::getFromMemory (BinaryData::art_celestial_harp_png,   BinaryData::art_celestial_harp_pngSize);
+        artworks[5] = juce::ImageCache::getFromMemory (BinaryData::art_velvet_sanctuary_png, BinaryData::art_velvet_sanctuary_pngSize);
+
+        presetListBox.setModel (this);
+        presetListBox.setRowHeight (25);
+        presetListBox.setColour (juce::ListBox::backgroundColourId, HaloPalette::charcoal);
+        presetListBox.setColour (juce::ListBox::outlineColourId, juce::Colours::transparentBlack);
+        presetListBox.setOutlineThickness (0);
+        addAndMakeVisible (presetListBox);
+    }
+
+    void refreshPresets (const std::vector<HaloPreset>& newPresets, int selectedIdx)
+    {
+        presets = newPresets;
+        selectedIndex = presets.empty() ? -1 : juce::jlimit (0, static_cast<int> (presets.size()) - 1, selectedIdx);
+        presetListBox.updateContent();
+        if (selectedIndex >= 0)
+            presetListBox.selectRow (selectedIndex, true, false);
+        repaint();
+    }
+
+    void setSelectedPresetIndex (int idx)
+    {
+        if (presets.empty())
+            return;
+        selectedIndex = juce::jlimit (0, static_cast<int> (presets.size()) - 1, idx);
+        presetListBox.selectRow (selectedIndex, true, false);
+        repaint();
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        auto b = getLocalBounds().toFloat();
+        g.setColour (HaloPalette::charcoal);
+        g.fillRoundedRectangle (b, 3.0f);
+        g.setColour (HaloPalette::hairline);
+        g.drawRoundedRectangle (b.reduced (0.5f), 3.0f, 1.0f);
+
+        // Top FLEX-style preset-reactive cover artwork header
+        auto artRect = b.withHeight (142.0f).reduced (1.0f);
+        const int artIdx = (selectedIndex >= 0) ? (selectedIndex % 6) : 0;
+        const auto& artImg = artworks[static_cast<size_t> (artIdx)];
+
+        if (artImg.isValid())
+        {
+            juce::Graphics::ScopedSaveState save (g);
+            g.reduceClipRegion (artRect.toNearestInt());
+            g.drawImage (artImg, artRect, juce::RectanglePlacement::fillDestination);
+        }
+
+        // Dark editorial gradient scrim over artwork bottom
+        juce::ColourGradient scrim (juce::Colour (0x180E0E10), artRect.getX(), artRect.getY(),
+                                    HaloPalette::charcoal,     artRect.getX(), artRect.getBottom(), false);
+        g.setGradientFill (scrim);
+        g.fillRect (artRect);
+
+        // Pack & active patch typography
+        g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+        g.setColour (HaloPalette::amberGold);
+        g.drawText ("HALO  //  SCORING COLLECTION", 12, 92, getWidth() - 24, 12, juce::Justification::left);
+
+        juce::String activeName = (selectedIndex >= 0 && selectedIndex < static_cast<int> (presets.size()))
+                                    ? presets[static_cast<size_t> (selectedIndex)].name
+                                    : "INIT // RAW SAW";
+        g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+        g.setColour (HaloPalette::boneWhite);
+        g.drawText (activeName, 12, 106, getWidth() - 24, 18, juce::Justification::left);
+
+        g.setFont (juce::FontOptions (8.0f, juce::Font::plain));
+        g.setColour (HaloPalette::mutedText);
+        g.drawText ("DUAL WAVETABLE  ·  FDN SHIMMER CLOUD", 12, 124, getWidth() - 24, 12, juce::Justification::left);
+
+        // Hairline & Browser Header
+        g.setColour (HaloPalette::hairline);
+        g.drawHorizontalLine (143, 1.0f, static_cast<float> (getWidth() - 1));
+
+        g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+        g.setColour (HaloPalette::mutedText);
+        g.drawText ("PRESETS", 12, 149, 120, 14, juce::Justification::left);
+        g.setColour (HaloPalette::dimText);
+        g.drawText (juce::String (presets.size()) + " PATCHES", getWidth() - 102, 149, 90, 14, juce::Justification::right);
+
+        g.setColour (HaloPalette::hairline.withAlpha (0.7f));
+        g.drawHorizontalLine (167, 1.0f, static_cast<float> (getWidth() - 1));
+    }
+
+    void resized() override
+    {
+        presetListBox.setBounds (2, 169, getWidth() - 4, getHeight() - 172);
+    }
+
+private:
+    int getNumRows() override { return static_cast<int> (presets.size()); }
+
+    void paintListBoxItem (int rowNumber, juce::Graphics& g, int width, int height, bool rowIsSelected) override
+    {
+        if (rowNumber < 0 || rowNumber >= static_cast<int> (presets.size()))
+            return;
+
+        auto r = juce::Rectangle<float> (0.0f, 0.0f, static_cast<float> (width), static_cast<float> (height));
+        if (rowIsSelected)
+        {
+            g.setColour (juce::Colour (0xff211F1B));
+            g.fillRect (r);
+            g.setColour (HaloPalette::amberGold);
+            g.fillRect (0.0f, 2.0f, 2.5f, static_cast<float> (height - 4));
+        }
+
+        const auto& preset = presets[static_cast<size_t> (rowNumber)];
+        g.setFont (juce::FontOptions (10.0f, rowIsSelected ? juce::Font::bold : juce::Font::plain));
+        g.setColour (rowIsSelected ? HaloPalette::boneWhite : HaloPalette::mutedText);
+        g.drawText (preset.name, 12, 0, width - 64, height, juce::Justification::centredLeft, true);
+
+        g.setFont (juce::FontOptions (7.5f, juce::Font::bold));
+        g.setColour (rowIsSelected ? HaloPalette::amberGold : HaloPalette::dimText);
+        g.drawText (preset.bank, width - 56, 0, 46, height, juce::Justification::centredRight);
+    }
+
+    void listBoxItemClicked (int row, const juce::MouseEvent&) override
+    {
+        if (row >= 0 && row < static_cast<int> (presets.size()))
+        {
+            selectedIndex = row;
+            if (onPresetSelected)
+                onPresetSelected (row);
+            repaint();
+        }
+    }
+
+    std::array<juce::Image, 6> artworks;
+    std::vector<HaloPreset> presets;
+    int selectedIndex = 0;
+    juce::ListBox presetListBox;
+};
+
 class PluginEditor : public juce::AudioProcessorEditor,
                      private juce::Timer
 {
@@ -605,7 +800,7 @@ private:
     void showMidiLearnMenuForParam (juce::Component* target, const juce::String& paramID, const juce::String& displayName);
 
     HaloEngineAudioProcessor& audioProcessor;
-    HaloLookAndFeel customLookAndFeel;
+    BoutiqueLookAndFeel customLookAndFeel;
     HaloSetlistManager setlistManager;
 
     juce::Image bgImage;
@@ -614,39 +809,42 @@ private:
     int currentTab = 0;
     int currentPresetIdx = 0;
 
-    // Header & Always-Visible Global Root Key + Octave Bar
+    // Header Navigation & Preset Bar
     juce::TextButton stageTabButton { "STAGE" };
-    juce::TextButton synthTabButton { "SYNTH ENGINE" };
+    juce::TextButton synthTabButton { "ENGINE" };
     juce::TextButton prevPresetButton { "<" };
     juce::TextButton nextPresetButton { ">" };
     juce::ComboBox   presetSelector;
     juce::TextButton initPresetButton { "INIT" };
     juce::TextButton savePresetButton { "SAVE" };
     MidiLearnableSlider masterVolSlider;
-    juce::Label  masterVolLabel;
+    juce::Label         masterVolLabel;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> masterVolAtt;
 
+    // Global Performance Root Key + Octave + Drone / Swell
     std::array<juce::TextButton, 12> globalKeyButtons;
     std::array<juce::TextButton, 3>  octaveButtons;
-    juce::TextButton dronePowerButton  { "DRONE: ON" };
+    juce::TextButton dronePowerButton  { "DRONE" };
     juce::TextButton prayerMacroButton { "SWELL" };
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> dronePowerAtt, prayerMacroAtt;
 
-    // TAB 0: STAGE VIEW
-    MorphPadComponent morphPad;
-    juce::TextButton prevSongButton { "< PREV SONG" };
-    juce::TextButton nextSongButton { "NEXT SONG >" };
-    juce::TextButton addSongButton { "+ PIN SONG" };
+    // TAB 0: 3-Zone STAGE VIEW (Hero Morph Field + FLEX Pack Browser + 8-Macro Row + Setlist)
+    MorphPadComponent        morphPad;
+    FlexPackBrowserComponent packBrowser;
+
+    juce::TextButton prevSongButton   { "< PREV" };
+    juce::TextButton nextSongButton   { "NEXT >" };
+    juce::TextButton addSongButton    { "+ PIN" };
     juce::TextButton removeSongButton { "DEL" };
 
-    MidiLearnableSlider droneLevelSlider, shimmerSlider, decaySlider, mixSlider;
-    MidiLearnableSlider spaceWarpSlider, spaceModSlider, spaceDampSlider;
-    juce::Label  droneLevelLabel, shimmerLabel, decayLabel, mixLabel;
-    juce::Label  spaceWarpLabel, spaceModLabel, spaceDampLabel;
+    MidiLearnableSlider droneLevelSlider, timbreMacroSlider, shimmerSlider, spaceMixSlider;
+    MidiLearnableSlider spaceWarpSlider,  spaceModSlider,    spaceDampSlider, airMacroSlider;
+    juce::Label         droneLevelLabel,  timbreMacroLabel,  shimmerLabel,  spaceMixLabel;
+    juce::Label         spaceWarpLabel,   spaceModLabel,     spaceDampLabel, airMacroLabel;
 
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> droneLevelAtt, shimmerAtt, decayAtt, mixAtt;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> spaceWarpAtt, spaceModAtt, spaceDampAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> droneLevelAtt, timbreMacroAtt, shimmerAtt, spaceMixAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> spaceWarpAtt,  spaceModAtt,    spaceDampAtt, airMacroAtt;
 
     // TAB 1: SYNTH ENGINE
     WavetablePreviewComponent oscAPreview;

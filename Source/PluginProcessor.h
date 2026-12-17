@@ -57,10 +57,10 @@ public:
     std::array<std::atomic<float>, scopeSize> scopeSamples {};
 
     // MIDI CC Integration & MIDI Learn
-    static constexpr int numLearnableParams = 10;
+    static constexpr int numLearnableParams = 11;
     static inline const std::array<const char*, numLearnableParams> learnableParamIds {{
         "MASTER_VOL", "DRONE_LEVEL", "SHIMMER_AMT", "AMBIENCE_DECAY", "AMBIENCE_MIX",
-        "SPACE_WARP", "SPACE_MOD", "SPACE_DAMP", "MORPH_X", "MORPH_Y"
+        "SPACE_WARP", "SPACE_MOD", "SPACE_DAMP", "MORPH_X", "MORPH_Y", "AIR_NOISE"
     }};
 
     static int getLearnableParamIndex (const juce::String& paramID) noexcept;
@@ -103,15 +103,23 @@ private:
 
     double currentSampleRate = 44100.0;
     int lastKeyIndex = -1;
-    float lastGlideSec = 0.80f;
 
     static constexpr size_t numVoices = 6;
     static constexpr size_t unisonCount = 7;
+    static constexpr size_t numDroneBanks = 4;
 
-    std::array<std::array<double, unisonCount>, numVoices> dronePhasesA {};
-    std::array<std::array<double, unisonCount>, numVoices> dronePhasesB {};
-    std::array<double, numVoices> droneSubPhases {};
-    std::array<juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative>, numVoices> voiceFreqSmoothed;
+    struct DroneBank
+    {
+        std::array<std::array<double, unisonCount>, numVoices> phasesA {};
+        std::array<std::array<double, unisonCount>, numVoices> phasesB {};
+        std::array<double, numVoices> subPhases {};
+        std::array<float, numVoices> freqs {};
+        float env = 0.0f;
+        float targetEnv = 0.0f;
+    };
+    std::array<DroneBank, numDroneBanks> droneBanks;
+    size_t activeDroneBank = 0;
+    float dronePowerEnv = 1.0f;
 
     struct MidiVoice
     {
@@ -133,8 +141,11 @@ private:
 
     OrganicAirGenerator organicAir;
     juce::dsp::StateVariableTPTFilter<float> dcBlockL, dcBlockR;
+    juce::dsp::StateVariableTPTFilter<float> masterGlueLpL, masterGlueLpR;
+    float analogBodyStateL = 0.0f;
+    float analogBodyStateR = 0.0f;
 
-    juce::SmoothedValue<float> droneGainSmoothed;
+    juce::SmoothedValue<float> droneLevelSmoothed;
     juce::SmoothedValue<float> prayerMacroSmoothed;
     juce::SmoothedValue<float> morphXSmoothed;
     juce::SmoothedValue<float> morphYSmoothed;
@@ -146,6 +157,15 @@ private:
     juce::SmoothedValue<float> spaceWarpSmoothed;
     juce::SmoothedValue<float> spaceModSmoothed;
     juce::SmoothedValue<float> spaceDampSmoothed;
+    juce::SmoothedValue<float> airNoiseSmoothed;
+    juce::SmoothedValue<float> oscAPosSmoothed;
+    juce::SmoothedValue<float> oscBPosSmoothed;
+    juce::SmoothedValue<float> oscALevelSmoothed;
+    juce::SmoothedValue<float> oscBLevelSmoothed;
+    juce::SmoothedValue<float> detuneSmoothed;
+    juce::SmoothedValue<float> stereoWidthSmoothed;
+    juce::SmoothedValue<float> filterResSmoothed;
+    juce::SmoothedValue<float> warmDriveSmoothed;
     juce::SmoothedValue<float> modWheelSmoothed;
     juce::SmoothedValue<float> expressionSmoothed;
 

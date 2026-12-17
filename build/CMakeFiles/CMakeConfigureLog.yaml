@@ -3231,3 +3231,138 @@ events:
         
       exitCode: 0
 ...
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "/usr/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:218 (message)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      The system is: Linux - 7.2.11-200.fc44.x86_64 - x86_64
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:73 (try_compile)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:128 (_juce_create_atomic_target)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCEModuleSupport.cmake:53 (include)"
+      - "/home/shauryaj/AudioDev/JUCE/CMakeLists.txt:57 (include)"
+    directories:
+      source: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_rRY8l6R141N1h7AF/CMakeFiles/CMakeTmp"
+      binary: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_rRY8l6R141N1h7AF/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_WARN_DEPRECATED: "ON"
+    buildResult:
+      variable: "compile_result"
+      cached: true
+      stdout: |
+        Change Dir: '/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_rRY8l6R141N1h7AF/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_dc8b1
+        [1/2] /usr/bin/g++   -std=c++17 -o CMakeFiles/cmTC_dc8b1.dir/check_atomic_bj7vJldrUQ9jkIGH.cpp.o -c /home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_bj7vJldrUQ9jkIGH.cpp
+        [2/2] : && /usr/bin/g++   CMakeFiles/cmTC_dc8b1.dir/check_atomic_bj7vJldrUQ9jkIGH.cpp.o -o cmTC_dc8b1   && :
+        
+      exitCode: 0
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:73 (try_compile)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:128 (_juce_create_atomic_target)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCEModuleSupport.cmake:53 (include)"
+      - "/home/shauryaj/AudioDev/JUCE/CMakeLists.txt:57 (include)"
+    directories:
+      source: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_QPplrQN1Qz6SPBEb/CMakeFiles/CMakeTmp"
+      binary: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_QPplrQN1Qz6SPBEb/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_WARN_DEPRECATED: "ON"
+    buildResult:
+      variable: "compile_result"
+      cached: true
+      stdout: |
+        Change Dir: '/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_QPplrQN1Qz6SPBEb/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_2a190
+        [1/2] /usr/bin/g++   -std=c++17 -o CMakeFiles/cmTC_2a190.dir/check_atomic_BiNR1kJrh2CmMOaS.cpp.o -c /home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_BiNR1kJrh2CmMOaS.cpp
+        [2/2] : && /usr/bin/g++   CMakeFiles/cmTC_2a190.dir/check_atomic_BiNR1kJrh2CmMOaS.cpp.o -o cmTC_2a190   && :
+        
+      exitCode: 0
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:73 (try_compile)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:128 (_juce_create_atomic_target)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCEModuleSupport.cmake:53 (include)"
+      - "/home/shauryaj/AudioDev/JUCE/CMakeLists.txt:57 (include)"
+    directories:
+      source: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_JAa8sfCciYw7upo6/CMakeFiles/CMakeTmp"
+      binary: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_JAa8sfCciYw7upo6/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_WARN_DEPRECATED: "ON"
+    buildResult:
+      variable: "compile_result"
+      cached: true
+      stdout: |
+        Change Dir: '/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_JAa8sfCciYw7upo6/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_e53dc
+        [1/2] /usr/bin/g++   -std=c++17 -o CMakeFiles/cmTC_e53dc.dir/check_atomic_0hoVGpJnzLJlgdoq.cpp.o -c /home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_0hoVGpJnzLJlgdoq.cpp
+        [2/2] : && /usr/bin/g++   CMakeFiles/cmTC_e53dc.dir/check_atomic_0hoVGpJnzLJlgdoq.cpp.o -o cmTC_e53dc   && :
+        
+      exitCode: 0
+...
+
+---
+events:
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:73 (try_compile)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCECheckAtomic.cmake:128 (_juce_create_atomic_target)"
+      - "/home/shauryaj/AudioDev/JUCE/extras/Build/CMake/JUCEModuleSupport.cmake:53 (include)"
+      - "/home/shauryaj/AudioDev/JUCE/CMakeLists.txt:57 (include)"
+    directories:
+      source: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_1dAceWZ2tlLULs43/CMakeFiles/CMakeTmp"
+      binary: "/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_1dAceWZ2tlLULs43/CMakeFiles/CMakeTmp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: ""
+      CMAKE_CXX_FLAGS_DEBUG: "-g"
+      CMAKE_CXX_STDLIB_MODULES_JSON: ""
+      CMAKE_EXE_LINKER_FLAGS: ""
+      CMAKE_WARN_DEPRECATED: "ON"
+    buildResult:
+      variable: "compile_result"
+      cached: true
+      stdout: |
+        Change Dir: '/home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_dir_1dAceWZ2tlLULs43/CMakeFiles/CMakeTmp'
+        
+        Run Build Command(s): /usr/bin/ninja-build -v cmTC_b0409
+        [1/2] /usr/bin/g++   -std=c++17 -o CMakeFiles/cmTC_b0409.dir/check_atomic_a1fjGRwCOgJyycyL.cpp.o -c /home/shauryaj/AudioDev/HaloEngine/build/JUCE/check_atomic_a1fjGRwCOgJyycyL.cpp
+        [2/2] : && /usr/bin/g++   CMakeFiles/cmTC_b0409.dir/check_atomic_a1fjGRwCOgJyycyL.cpp.o -o cmTC_b0409   && :
+        
+      exitCode: 0
+...

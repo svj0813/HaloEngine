@@ -27,6 +27,12 @@ juce_add_binary_data(HaloEngineAssets
     SOURCES
         Assets/studio_nebula_bg.png
         Assets/film_grain_overlay.png
+        Assets/art_crystal_halo.png
+        Assets/art_cathedral_choir.png
+        Assets/art_supersaw_horizon.png
+        Assets/art_bowed_cello.png
+        Assets/art_celestial_harp.png
+        Assets/art_velvet_sanctuary.png
 )
 
 target_sources(HaloEngine

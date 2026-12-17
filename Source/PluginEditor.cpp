@@ -4,12 +4,12 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     : AudioProcessorEditor (&p),
       audioProcessor (p),
       morphPad (p),
-      oscAPreview (p.wavetableBank, juce::Colour (0xff4FD1C5)),
-      oscBPreview (p.wavetableBank, juce::Colour (0xffA78BFA)),
+      oscAPreview (p.wavetableBank, HaloPalette::boneWhite),
+      oscBPreview (p.wavetableBank, HaloPalette::amberGold),
       midiKeyboard (p.keyboardState, juce::MidiKeyboardComponent::horizontalKeyboard)
 {
     setLookAndFeel (&customLookAndFeel);
-    setSize (920, 580);
+    setSize (960, 620);
 
     bgImage = juce::ImageCache::getFromMemory (BinaryData::studio_nebula_bg_png,
                                                BinaryData::studio_nebula_bg_pngSize);
@@ -33,10 +33,10 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     addAndMakeVisible (initPresetButton);
     addAndMakeVisible (savePresetButton);
 
-    initPresetButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff1E293B));
-    initPresetButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff38BDF8));
-    savePresetButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff1E293B));
-    savePresetButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff4FD1C5));
+    initPresetButton.setColour (juce::TextButton::buttonColourId, HaloPalette::charcoal);
+    initPresetButton.setColour (juce::TextButton::textColourOffId, HaloPalette::mutedText);
+    savePresetButton.setColour (juce::TextButton::buttonColourId, HaloPalette::charcoal);
+    savePresetButton.setColour (juce::TextButton::textColourOffId, HaloPalette::amberGold);
 
     refreshPresetList (0);
     presetSelector.onChange = [this]
@@ -52,18 +52,19 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     {
         HaloPresetBank::loadInitSawPatch (audioProcessor.apvts);
         presetSelector.setText ("INIT // RAW SAW", juce::dontSendNotification);
+        packBrowser.setSelectedPresetIndex (-1);
         morphPad.repaint();
     };
     savePresetButton.onClick = [this] { triggerSavePresetDialog(); };
 
     masterVolSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     masterVolSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-    masterVolSlider.setColour (juce::Slider::rotarySliderFillColourId, juce::Colour (0xffF59E0B));
+    masterVolSlider.setColour (juce::Slider::rotarySliderFillColourId, HaloPalette::amberGold);
     addAndMakeVisible (masterVolSlider);
 
     masterVolLabel.setText ("MASTER", juce::dontSendNotification);
-    masterVolLabel.setFont (juce::FontOptions (8.5f, juce::Font::bold));
-    masterVolLabel.setColour (juce::Label::textColourId, juce::Colour (0xffF59E0B));
+    masterVolLabel.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+    masterVolLabel.setColour (juce::Label::textColourId, HaloPalette::mutedText);
     masterVolLabel.setJustificationType (juce::Justification::centred);
     addAndMakeVisible (masterVolLabel);
 
@@ -71,7 +72,7 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     masterVolSlider.onRightClick = [this] { showMidiLearnMenuForParam (&masterVolSlider, "MASTER_VOL", "MASTER"); };
 
     // ==========================================================================
-    // GLOBAL ROOT KEY + OCTAVE BAR (ALWAYS ON SCREEN)
+    // GLOBAL ROOT KEY + OCTAVE + DRONE / SWELL PERFORMANCE BAR
     // ==========================================================================
     const std::array<juce::String, 12> noteNames { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
     for (int i = 0; i < 12; ++i)
@@ -86,11 +87,13 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
         addAndMakeVisible (btn);
     }
 
-    const std::array<juce::String, 3> octLabels { "LOW", "MID", "HIGH" };
+    const std::array<juce::String, 3> octLabels { "I", "II", "III" };
+    const std::array<juce::String, 3> octTooltips { "LOW OCTAVE", "MID OCTAVE", "HIGH OCTAVE" };
     for (int o = 0; o < 3; ++o)
     {
         auto& obtn = octaveButtons[static_cast<size_t> (o)];
         obtn.setButtonText (octLabels[static_cast<size_t> (o)]);
+        obtn.setTooltip (octTooltips[static_cast<size_t> (o)]);
         obtn.onClick = [this, o]
         {
             if (auto* param = audioProcessor.apvts.getParameter ("DRONE_OCTAVE"))
@@ -104,41 +107,48 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     dronePowerAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (audioProcessor.apvts, "DRONE_ON", dronePowerButton);
 
     prayerMacroButton.setClickingTogglesState (true);
-    prayerMacroButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffF59E0B));
+    prayerMacroButton.setColour (juce::TextButton::buttonOnColourId, HaloPalette::amberGold);
     addAndMakeVisible (prayerMacroButton);
     prayerMacroAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (audioProcessor.apvts, "PRAYER_MACRO", prayerMacroButton);
 
-    auto configureKnob = [this] (juce::Slider& slider, juce::Label& label, const juce::String& text, juce::Colour accent)
+    auto configureKnob = [this] (juce::Slider& slider, juce::Label& label, const juce::String& text,
+                                 juce::Colour accent, bool isPrimaryMacro = false)
     {
         slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 44, 13);
+        slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 46, 13);
         slider.setColour (juce::Slider::rotarySliderFillColourId, accent);
-        slider.setColour (juce::Slider::textBoxTextColourId, juce::Colour (0xB8E2E8F0));
+        slider.setColour (juce::Slider::textBoxTextColourId, HaloPalette::mutedText);
         slider.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
+        slider.getProperties().set ("isPrimaryMacro", isPrimaryMacro);
         addAndMakeVisible (slider);
 
         label.setText (text, juce::dontSendNotification);
-        label.setFont (juce::FontOptions (8.8f, juce::Font::bold));
-        label.setColour (juce::Label::textColourId, juce::Colour (0x99CBD5E1));
+        label.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+        label.setColour (juce::Label::textColourId, isPrimaryMacro ? HaloPalette::boneWhite : HaloPalette::mutedText);
         label.setJustificationType (juce::Justification::centred);
         addAndMakeVisible (label);
     };
 
     // ==========================================================================
-    // TAB 0: STAGE VIEW CONTROLS
+    // TAB 0: 3-ZONE STAGE VIEW CONTROLS
     // ==========================================================================
     addAndMakeVisible (morphPad);
+    addAndMakeVisible (packBrowser);
+    packBrowser.onPresetSelected = [this] (int rowIdx) { loadPresetIndex (rowIdx); };
+
     addAndMakeVisible (prevSongButton);
     addAndMakeVisible (nextSongButton);
     addAndMakeVisible (addSongButton);
     addAndMakeVisible (removeSongButton);
-    addSongButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff4FD1C5));
-    removeSongButton.setColour (juce::TextButton::textColourOffId, juce::Colour (0xffF87171));
+    addSongButton.setColour (juce::TextButton::textColourOffId, HaloPalette::amberGold);
+    removeSongButton.setColour (juce::TextButton::textColourOffId, HaloPalette::mutedText);
+
     prevSongButton.onClick = [this]
     {
         int pIdx = setlistManager.triggerSlot (setlistManager.getCurrentSlotIndex() - 1, audioProcessor.apvts);
         currentPresetIdx = pIdx;
         presetSelector.setSelectedId (pIdx + 1, juce::dontSendNotification);
+        packBrowser.setSelectedPresetIndex (pIdx);
         repaint();
     };
     nextSongButton.onClick = [this]
@@ -146,36 +156,41 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
         int pIdx = setlistManager.triggerSlot (setlistManager.getCurrentSlotIndex() + 1, audioProcessor.apvts);
         currentPresetIdx = pIdx;
         presetSelector.setSelectedId (pIdx + 1, juce::dontSendNotification);
+        packBrowser.setSelectedPresetIndex (pIdx);
         repaint();
     };
     addSongButton.onClick    = [this] { triggerAddSetlistSlotDialog(); };
     removeSongButton.onClick = [this] { setlistManager.removeCurrentSlot(); repaint(); };
 
-    configureKnob (droneLevelSlider, droneLevelLabel, "DRONE LVL", juce::Colour (0xff5EEAD4));
-    configureKnob (shimmerSlider,    shimmerLabel,    "SHIMMER",   juce::Colour (0xffA78BFA));
-    configureKnob (decaySlider,      decayLabel,      "TIME",      juce::Colour (0xff7DD3FC));
-    configureKnob (mixSlider,        mixLabel,        "MIX",       juce::Colour (0xff5EEAD4));
+    // 8 FLEX-Style Commercial Macro Knobs
+    configureKnob (droneLevelSlider,  droneLevelLabel,  "DRONE",   HaloPalette::amberGold, true);
+    configureKnob (timbreMacroSlider, timbreMacroLabel, "TIMBRE",  HaloPalette::boneWhite, true);
+    configureKnob (shimmerSlider,     shimmerLabel,     "SHIMMER", HaloPalette::amberGold, true);
+    configureKnob (spaceMixSlider,    spaceMixLabel,    "SPACE",   HaloPalette::boneWhite, true);
 
-    configureKnob (spaceWarpSlider,  spaceWarpLabel,  "SIZE",      juce::Colour (0xffC4B5FD));
-    configureKnob (spaceModSlider,   spaceModLabel,   "CHORUS",    juce::Colour (0xff7DD3FC));
-    configureKnob (spaceDampSlider,  spaceDampLabel,  "DAMP",      juce::Colour (0xff94A3B8));
+    configureKnob (spaceWarpSlider,   spaceWarpLabel,   "SIZE",    HaloPalette::boneWhite, false);
+    configureKnob (spaceModSlider,    spaceModLabel,    "CHORUS",  HaloPalette::boneWhite, false);
+    configureKnob (spaceDampSlider,   spaceDampLabel,   "DAMP",    HaloPalette::mutedText, false);
+    configureKnob (airMacroSlider,    airMacroLabel,    "AIR",     HaloPalette::amberGold, false);
 
-    droneLevelAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "DRONE_LEVEL",    droneLevelSlider);
-    shimmerAtt    = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SHIMMER_AMT",    shimmerSlider);
-    decayAtt      = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "AMBIENCE_DECAY", decaySlider);
-    mixAtt        = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "AMBIENCE_MIX",   mixSlider);
+    droneLevelAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "DRONE_LEVEL",  droneLevelSlider);
+    timbreMacroAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "MORPH_X",      timbreMacroSlider);
+    shimmerAtt     = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SHIMMER_AMT",  shimmerSlider);
+    spaceMixAtt    = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "AMBIENCE_MIX", spaceMixSlider);
 
-    spaceWarpAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_WARP",     spaceWarpSlider);
-    spaceModAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_MOD",      spaceModSlider);
-    spaceDampAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_DAMP",     spaceDampSlider);
+    spaceWarpAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_WARP",   spaceWarpSlider);
+    spaceModAtt    = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_MOD",    spaceModSlider);
+    spaceDampAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SPACE_DAMP",   spaceDampSlider);
+    airMacroAtt    = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "AIR_NOISE",    airMacroSlider);
 
-    droneLevelSlider.onRightClick = [this] { showMidiLearnMenuForParam (&droneLevelSlider, "DRONE_LEVEL",    "DRONE LVL"); };
-    shimmerSlider.onRightClick    = [this] { showMidiLearnMenuForParam (&shimmerSlider,    "SHIMMER_AMT",    "SHIMMER"); };
-    decaySlider.onRightClick      = [this] { showMidiLearnMenuForParam (&decaySlider,      "AMBIENCE_DECAY", "TIME"); };
-    mixSlider.onRightClick        = [this] { showMidiLearnMenuForParam (&mixSlider,        "AMBIENCE_MIX",   "MIX"); };
-    spaceWarpSlider.onRightClick  = [this] { showMidiLearnMenuForParam (&spaceWarpSlider,  "SPACE_WARP",     "SIZE"); };
-    spaceModSlider.onRightClick   = [this] { showMidiLearnMenuForParam (&spaceModSlider,   "SPACE_MOD",      "CHORUS"); };
-    spaceDampSlider.onRightClick  = [this] { showMidiLearnMenuForParam (&spaceDampSlider,  "SPACE_DAMP",     "DAMP"); };
+    droneLevelSlider.onRightClick  = [this] { showMidiLearnMenuForParam (&droneLevelSlider,  "DRONE_LEVEL",  "DRONE"); };
+    timbreMacroSlider.onRightClick = [this] { showMidiLearnMenuForParam (&timbreMacroSlider, "MORPH_X",      "TIMBRE (MORPH X)"); };
+    shimmerSlider.onRightClick     = [this] { showMidiLearnMenuForParam (&shimmerSlider,     "SHIMMER_AMT",  "SHIMMER"); };
+    spaceMixSlider.onRightClick    = [this] { showMidiLearnMenuForParam (&spaceMixSlider,    "AMBIENCE_MIX", "SPACE"); };
+    spaceWarpSlider.onRightClick   = [this] { showMidiLearnMenuForParam (&spaceWarpSlider,   "SPACE_WARP",   "SIZE"); };
+    spaceModSlider.onRightClick    = [this] { showMidiLearnMenuForParam (&spaceModSlider,    "SPACE_MOD",    "CHORUS"); };
+    spaceDampSlider.onRightClick   = [this] { showMidiLearnMenuForParam (&spaceDampSlider,   "SPACE_DAMP",   "DAMP"); };
+    airMacroSlider.onRightClick    = [this] { showMidiLearnMenuForParam (&airMacroSlider,    "AIR_NOISE",    "AIR"); };
 
     // ==========================================================================
     // TAB 1: SYNTH ENGINE CONTROLS
@@ -202,14 +217,14 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     oscAWarpModeAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (audioProcessor.apvts, "OSC_A_WARP_MODE", oscAWarpModeBox);
     oscBTableAtt    = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (audioProcessor.apvts, "OSC_B_TABLE",     oscBTableBox);
 
-    configureKnob (oscAPosSlider,   oscAPosLabel,   "WT POS",    juce::Colour (0xff4FD1C5));
-    configureKnob (oscAWarpSlider,  oscAWarpLabel,  "WARP AMT",  juce::Colour (0xff4FD1C5));
-    configureKnob (oscALevelSlider, oscALevelLabel, "OSC A LVL", juce::Colour (0xff4FD1C5));
+    configureKnob (oscAPosSlider,   oscAPosLabel,   "WT POS",    HaloPalette::boneWhite);
+    configureKnob (oscAWarpSlider,  oscAWarpLabel,  "WARP AMT",  HaloPalette::boneWhite);
+    configureKnob (oscALevelSlider, oscALevelLabel, "OSC A LVL", HaloPalette::amberGold);
 
-    configureKnob (oscBPosSlider,   oscBPosLabel,   "WT POS",    juce::Colour (0xffA78BFA));
-    configureKnob (oscBOctSlider,   oscBOctLabel,   "OCTAVE",    juce::Colour (0xffA78BFA));
-    configureKnob (oscBLevelSlider, oscBLevelLabel, "OSC B LVL", juce::Colour (0xffA78BFA));
-    configureKnob (airNoiseSlider,  airNoiseLabel,  "AIR BREATH",juce::Colour (0xff38BDF8));
+    configureKnob (oscBPosSlider,   oscBPosLabel,   "WT POS",    HaloPalette::boneWhite);
+    configureKnob (oscBOctSlider,   oscBOctLabel,   "OCTAVE",    HaloPalette::boneWhite);
+    configureKnob (oscBLevelSlider, oscBLevelLabel, "OSC B LVL", HaloPalette::amberGold);
+    configureKnob (airNoiseSlider,  airNoiseLabel,  "AIR BREATH",HaloPalette::amberGold);
 
     oscAPosAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "OSC_A_POS",   oscAPosSlider);
     oscAWarpAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "OSC_A_WARP",  oscAWarpSlider);
@@ -239,14 +254,14 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     lfo1ShapeAtt  = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (audioProcessor.apvts, "LFO1_SHAPE",  lfo1ShapeBox);
     lfo2ShapeAtt  = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (audioProcessor.apvts, "LFO2_SHAPE",  lfo2ShapeBox);
 
-    configureKnob (filterResSlider, filterResLabel, "RESONANCE",  juce::Colour (0xff38BDF8));
-    configureKnob (filterEnvSlider, filterEnvLabel, "ENV2 -> CUT",juce::Colour (0xff38BDF8));
-    configureKnob (driveSlider,     driveLabel,     "SATURATION", juce::Colour (0xffF59E0B));
+    configureKnob (filterResSlider, filterResLabel, "RESONANCE",   HaloPalette::boneWhite);
+    configureKnob (filterEnvSlider, filterEnvLabel, "ENV2 -> CUT", HaloPalette::boneWhite);
+    configureKnob (driveSlider,     driveLabel,     "SATURATION",  HaloPalette::amberGold);
 
-    configureKnob (lfo1RateSlider,  lfo1RateLabel,  "LFO1 RATE",  juce::Colour (0xff4FD1C5));
-    configureKnob (lfo1WtSlider,    lfo1WtLabel,    "LFO1 -> WT", juce::Colour (0xff4FD1C5));
-    configureKnob (lfo2RateSlider,  lfo2RateLabel,  "LFO2 RATE",  juce::Colour (0xffA78BFA));
-    configureKnob (lfo2CutSlider,   lfo2CutLabel,   "LFO2 -> CUT",juce::Colour (0xffA78BFA));
+    configureKnob (lfo1RateSlider,  lfo1RateLabel,  "LFO1 RATE",   HaloPalette::boneWhite);
+    configureKnob (lfo1WtSlider,    lfo1WtLabel,    "LFO1 -> WT",  HaloPalette::amberGold);
+    configureKnob (lfo2RateSlider,  lfo2RateLabel,  "LFO2 RATE",   HaloPalette::boneWhite);
+    configureKnob (lfo2CutSlider,   lfo2CutLabel,   "LFO2 -> CUT", HaloPalette::amberGold);
 
     filterResAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SYNTH_RES",      filterResSlider);
     filterEnvAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "FILTER_ENV_AMT", filterEnvSlider);
@@ -258,10 +273,10 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     lfo2CutAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "LFO2_CUT_AMT",   lfo2CutSlider);
 
     const std::array<juce::String, 6> voiceParamIDs { "VOICE_SUB", "VOICE_ROOT", "VOICE_FIFTH", "VOICE_OCT", "VOICE_NINTH", "VOICE_HIGH" };
-    const std::array<juce::String, 6> voiceNames    { "LOW", "ROOT", "5TH", "OCT", "9TH", "HI 5TH" };
+    const std::array<juce::String, 6> voiceNames    { "SUB", "ROOT", "5TH", "OCT", "9TH", "HI 5" };
     const std::array<juce::Colour, 6> voiceColors   {
-        juce::Colour (0xff38BDF8), juce::Colour (0xff4FD1C5), juce::Colour (0xff4FD1C5),
-        juce::Colour (0xffA78BFA), juce::Colour (0xffA78BFA), juce::Colour (0xffF59E0B)
+        HaloPalette::mutedText, HaloPalette::boneWhite, HaloPalette::boneWhite,
+        HaloPalette::amberGold, HaloPalette::amberGold, HaloPalette::amberSoft
     };
 
     for (size_t i = 0; i < 6; ++i)
@@ -274,8 +289,8 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
 
         auto& lbl = voiceLabels[i];
         lbl.setText (voiceNames[i], juce::dontSendNotification);
-        lbl.setFont (juce::FontOptions (9.0f, juce::Font::bold));
-        lbl.setColour (juce::Label::textColourId, juce::Colour (0xff94A3B8));
+        lbl.setFont (juce::FontOptions (8.0f, juce::Font::bold));
+        lbl.setColour (juce::Label::textColourId, HaloPalette::mutedText);
         lbl.setJustificationType (juce::Justification::centred);
         addAndMakeVisible (lbl);
 
@@ -283,11 +298,11 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
             audioProcessor.apvts, voiceParamIDs[i], fader);
     }
 
-    configureKnob (detuneSlider,  detuneLabel,  "UNISON",  juce::Colour (0xffA78BFA));
-    configureKnob (widthSlider,   widthLabel,   "WIDTH",   juce::Colour (0xff38BDF8));
-    configureKnob (glideSlider,   glideLabel,   "GLIDE",   juce::Colour (0xff4FD1C5));
-    configureKnob (attackSlider,  attackLabel,  "ATTACK",  juce::Colour (0xff4FD1C5));
-    configureKnob (releaseSlider, releaseLabel, "RELEASE", juce::Colour (0xff4FD1C5));
+    configureKnob (detuneSlider,  detuneLabel,  "UNISON",  HaloPalette::boneWhite);
+    configureKnob (widthSlider,   widthLabel,   "WIDTH",   HaloPalette::boneWhite);
+    configureKnob (glideSlider,   glideLabel,   "GLIDE",   HaloPalette::mutedText);
+    configureKnob (attackSlider,  attackLabel,  "ATTACK",  HaloPalette::boneWhite);
+    configureKnob (releaseSlider, releaseLabel, "RELEASE", HaloPalette::amberGold);
 
     detuneAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SYNTH_DETUNE",  detuneSlider);
     widthAtt   = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SYNTH_WIDTH",   widthSlider);
@@ -295,10 +310,11 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     attackAtt  = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SYNTH_ATTACK",  attackSlider);
     releaseAtt = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (audioProcessor.apvts, "SYNTH_RELEASE", releaseSlider);
 
-    midiKeyboard.setKeyWidth (21.0f);
-    midiKeyboard.setColour (juce::MidiKeyboardComponent::whiteNoteColourId, juce::Colour (0xffE2E8F0));
-    midiKeyboard.setColour (juce::MidiKeyboardComponent::blackNoteColourId, juce::Colour (0xff121824));
-    midiKeyboard.setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, juce::Colour (0xff4FD1C5));
+    midiKeyboard.setKeyWidth (22.0f);
+    midiKeyboard.setColour (juce::MidiKeyboardComponent::whiteNoteColourId, HaloPalette::boneWhite);
+    midiKeyboard.setColour (juce::MidiKeyboardComponent::blackNoteColourId, HaloPalette::obsidian);
+    midiKeyboard.setColour (juce::MidiKeyboardComponent::keyDownOverlayColourId, HaloPalette::amberGold);
+    midiKeyboard.setColour (juce::MidiKeyboardComponent::mouseOverKeyOverlayColourId, HaloPalette::amberGold.withAlpha (0.35f));
     addAndMakeVisible (midiKeyboard);
 
     loadPresetIndex (0);
@@ -322,6 +338,7 @@ void PluginEditor::refreshPresetList (int selectIndex)
         currentPresetIdx = juce::jlimit (0, static_cast<int> (all.size()) - 1, selectIndex);
         presetSelector.setSelectedId (currentPresetIdx + 1, juce::dontSendNotification);
     }
+    packBrowser.refreshPresets (all, currentPresetIdx);
 }
 
 void PluginEditor::loadPresetIndex (int newIndex)
@@ -332,6 +349,7 @@ void PluginEditor::loadPresetIndex (int newIndex)
 
     currentPresetIdx = ((newIndex % count) + count) % count;
     presetSelector.setSelectedId (currentPresetIdx + 1, juce::dontSendNotification);
+    packBrowser.setSelectedPresetIndex (currentPresetIdx);
     HaloPresetBank::applyPreset (audioProcessor.apvts, currentPresetIdx);
     morphPad.repaint();
 }
@@ -410,33 +428,33 @@ void PluginEditor::setActiveTab (int tabIndex)
     currentTab = tabIndex;
 
     stageTabButton.setColour (juce::TextButton::buttonColourId,
-                              currentTab == 0 ? juce::Colour (0xff5EEAD4) : juce::Colour (0x60111622));
+                              currentTab == 0 ? HaloPalette::boneWhite : HaloPalette::charcoal);
     stageTabButton.setColour (juce::TextButton::textColourOffId,
-                              currentTab == 0 ? juce::Colour (0xff07090E) : juce::Colour (0xff94A3B8));
+                              currentTab == 0 ? HaloPalette::obsidian : HaloPalette::mutedText);
 
     synthTabButton.setColour (juce::TextButton::buttonColourId,
-                              currentTab == 1 ? juce::Colour (0xffA78BFA) : juce::Colour (0x60111622));
+                              currentTab == 1 ? HaloPalette::boneWhite : HaloPalette::charcoal);
     synthTabButton.setColour (juce::TextButton::textColourOffId,
-                              currentTab == 1 ? juce::Colour (0xff07090E) : juce::Colour (0xff94A3B8));
+                              currentTab == 1 ? HaloPalette::obsidian : HaloPalette::mutedText);
 
     bool isStage = (currentTab == 0);
     morphPad.setVisible (isStage);
+    packBrowser.setVisible (isStage);
     prevSongButton.setVisible (isStage);
     nextSongButton.setVisible (isStage);
     addSongButton.setVisible (isStage);
     removeSongButton.setVisible (isStage);
 
     for (auto* c : std::initializer_list<juce::Component*> {
-        &droneLevelSlider, &shimmerSlider, &decaySlider, &mixSlider,
-        &spaceWarpSlider, &spaceModSlider, &spaceDampSlider,
-        &droneLevelLabel, &shimmerLabel, &decayLabel, &mixLabel,
-        &spaceWarpLabel, &spaceModLabel, &spaceDampLabel })
+        &droneLevelSlider, &timbreMacroSlider, &shimmerSlider, &spaceMixSlider,
+        &spaceWarpSlider,  &spaceModSlider,    &spaceDampSlider, &airMacroSlider,
+        &droneLevelLabel,  &timbreMacroLabel,  &shimmerLabel,  &spaceMixLabel,
+        &spaceWarpLabel,   &spaceModLabel,     &spaceDampLabel, &airMacroLabel })
     {
         c->setVisible (isStage);
     }
 
     bool isSynth = (currentTab == 1);
-
     for (auto* c : std::initializer_list<juce::Component*> {
         &oscAPreview, &oscBPreview,
         &oscATableBox, &oscAWarpModeBox, &oscAPosSlider, &oscAWarpSlider, &oscALevelSlider,
@@ -461,6 +479,7 @@ void PluginEditor::setActiveTab (int tabIndex)
         voiceLabels[i].setVisible (isSynth);
     }
 
+    resized();
     repaint();
 }
 
@@ -476,13 +495,13 @@ void PluginEditor::timerCallback()
         auto& btn = globalKeyButtons[static_cast<size_t> (i)];
         if (i == activeKey)
         {
-            btn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff5EEAD4));
-            btn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff07090E));
+            btn.setColour (juce::TextButton::buttonColourId, HaloPalette::boneWhite);
+            btn.setColour (juce::TextButton::textColourOffId, HaloPalette::obsidian);
         }
         else
         {
-            btn.setColour (juce::TextButton::buttonColourId, juce::Colour (0x550F141E));
-            btn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff94A3B8));
+            btn.setColour (juce::TextButton::buttonColourId, HaloPalette::charcoal);
+            btn.setColour (juce::TextButton::textColourOffId, HaloPalette::mutedText);
         }
     }
 
@@ -491,18 +510,18 @@ void PluginEditor::timerCallback()
         auto& obtn = octaveButtons[static_cast<size_t> (o)];
         if (o == activeOct)
         {
-            obtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0xffA78BFA));
-            obtn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff07090E));
+            obtn.setColour (juce::TextButton::buttonColourId, HaloPalette::amberGold);
+            obtn.setColour (juce::TextButton::textColourOffId, HaloPalette::obsidian);
         }
         else
         {
-            obtn.setColour (juce::TextButton::buttonColourId, juce::Colour (0x550F141E));
-            obtn.setColour (juce::TextButton::textColourOffId, juce::Colour (0xff94A3B8));
+            obtn.setColour (juce::TextButton::buttonColourId, HaloPalette::charcoal);
+            obtn.setColour (juce::TextButton::textColourOffId, HaloPalette::mutedText);
         }
     }
 
     dronePowerButton.setButtonText (droneOn ? "DRONE: ON" : "DRONE: OFF");
-    dronePowerButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xff5EEAD4));
+    dronePowerButton.setColour (juce::TextButton::buttonOnColourId, HaloPalette::boneWhite);
     prayerMacroButton.setButtonText (prayerOn ? "SWELL: ON" : "SWELL");
 
     auto syncLearnState = [this] (MidiLearnableSlider& slider, const char* paramID)
@@ -511,14 +530,15 @@ void PluginEditor::timerCallback()
                                   audioProcessor.isLearningParam (paramID));
     };
 
-    syncLearnState (masterVolSlider,  "MASTER_VOL");
-    syncLearnState (droneLevelSlider, "DRONE_LEVEL");
-    syncLearnState (shimmerSlider,    "SHIMMER_AMT");
-    syncLearnState (decaySlider,      "AMBIENCE_DECAY");
-    syncLearnState (mixSlider,        "AMBIENCE_MIX");
-    syncLearnState (spaceWarpSlider,  "SPACE_WARP");
-    syncLearnState (spaceModSlider,   "SPACE_MOD");
-    syncLearnState (spaceDampSlider,  "SPACE_DAMP");
+    syncLearnState (masterVolSlider,   "MASTER_VOL");
+    syncLearnState (droneLevelSlider,  "DRONE_LEVEL");
+    syncLearnState (timbreMacroSlider, "MORPH_X");
+    syncLearnState (shimmerSlider,     "SHIMMER_AMT");
+    syncLearnState (spaceMixSlider,    "AMBIENCE_MIX");
+    syncLearnState (spaceWarpSlider,   "SPACE_WARP");
+    syncLearnState (spaceModSlider,    "SPACE_MOD");
+    syncLearnState (spaceDampSlider,   "SPACE_DAMP");
+    syncLearnState (airMacroSlider,    "AIR_NOISE");
 
     if (currentTab == 0)
     {
@@ -547,23 +567,20 @@ void PluginEditor::timerCallback()
 void PluginEditor::paint (juce::Graphics& g)
 {
     auto fullBounds = getLocalBounds().toFloat();
-    g.fillAll (juce::Colour (0xff07090E));
+    g.fillAll (HaloPalette::obsidian);
 
-    // Full-bleed atmospheric studio/nebula texture
+    // Warm matte obsidian atmospheric background + subtle film grain
     if (bgImage.isValid())
+    {
+        juce::Graphics::ScopedSaveState save (g);
+        g.setOpacity (0.85f);
         g.drawImage (bgImage, fullBounds, juce::RectanglePlacement::fillDestination);
+    }
 
-    // Subtle warm studio center glow + dark perimeter vignette
-    juce::ColourGradient warmVignette (juce::Colour (0x14D9A066), fullBounds.getWidth() * 0.34f, fullBounds.getHeight() * 0.52f,
-                                       juce::Colour (0x48040508), fullBounds.getWidth() * 0.98f, fullBounds.getHeight() * 0.98f, true);
-    g.setGradientFill (warmVignette);
-    g.fillRect (fullBounds);
-
-    // Subtle 35mm film-grain texture overlay
     if (grainImage.isValid())
     {
-        juce::Graphics::ScopedSaveState state (g);
-        g.setOpacity (0.24f);
+        juce::Graphics::ScopedSaveState save (g);
+        g.setOpacity (0.20f);
         const int gw = grainImage.getWidth();
         const int gh = grainImage.getHeight();
         for (int gy = 0; gy < getHeight(); gy += gh)
@@ -571,224 +588,126 @@ void PluginEditor::paint (juce::Graphics& g)
                 g.drawImageAt (grainImage, gx, gy);
     }
 
-    // Translucent Obsidian Header Bar
-    g.setColour (juce::Colour (0x7806080D));
+    // ==========================================================================
+    // FLEX-INSPIRED TOP HEADER BAR (y = 0..48)
+    // ==========================================================================
+    g.setColour (HaloPalette::obsidian.withAlpha (0.92f));
     g.fillRect (0, 0, getWidth(), 48);
-    g.setColour (juce::Colour (0x12FFFFFF));
+    g.setColour (HaloPalette::hairline);
     g.drawHorizontalLine (48, 0.0f, static_cast<float> (getWidth()));
 
     g.setFont (juce::FontOptions (16.5f, juce::Font::bold));
-    g.setColour (juce::Colour (0xffF1F5F9));
-    g.drawText ("HALO ENGINE", 18, 7, 180, 20, juce::Justification::left);
+    g.setColour (HaloPalette::boneWhite);
+    g.drawText ("H A L O", 18, 7, 130, 20, juce::Justification::left);
 
-    g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
-    g.setColour (juce::Colour (0xAA5EEAD4));
-    g.drawText ("ATMOSPHERIC SCORING INSTRUMENT", 19, 27, 230, 13, juce::Justification::left);
+    g.setFont (juce::FontOptions (7.8f, juce::Font::bold));
+    g.setColour (HaloPalette::amberGold);
+    g.drawText ("AMBIENT SCORING ENGINE", 18, 27, 180, 12, juce::Justification::left);
 
-    // Minimal Output Stereo Meters
+    // Minimalist Stereo Level Bars (right of MASTER dial)
     float lvlL = juce::jlimit (0.0f, 1.0f, audioProcessor.outLevelL.load (std::memory_order_relaxed) * 2.4f);
     float lvlR = juce::jlimit (0.0f, 1.0f, audioProcessor.outLevelR.load (std::memory_order_relaxed) * 2.4f);
 
-    int meterX = getWidth() - 94;
-    g.setColour (juce::Colour (0x18FFFFFF));
-    g.fillRoundedRectangle (static_cast<float> (meterX), 17.0f, 76.0f, 4.0f, 2.0f);
-    g.fillRoundedRectangle (static_cast<float> (meterX), 26.0f, 76.0f, 4.0f, 2.0f);
+    int meterX = getWidth() - 122;
+    g.setColour (HaloPalette::recessed);
+    g.fillRoundedRectangle (static_cast<float> (meterX), 17.0f, 104.0f, 4.0f, 1.0f);
+    g.fillRoundedRectangle (static_cast<float> (meterX), 26.0f, 104.0f, 4.0f, 1.0f);
 
-    g.setColour (juce::Colour (0xff5EEAD4));
-    g.fillRoundedRectangle (static_cast<float> (meterX), 17.0f, 76.0f * lvlL, 4.0f, 2.0f);
-    g.fillRoundedRectangle (static_cast<float> (meterX), 26.0f, 76.0f * lvlR, 4.0f, 2.0f);
-
-    // Floating Translucent Root Key + Octave Bar (y = 54..88)
-    g.setColour (juce::Colour (0x460A0D14));
-    g.fillRoundedRectangle (16.0f, 54.0f, static_cast<float> (getWidth() - 32), 34.0f, 6.0f);
-    g.setColour (juce::Colour (0x10FFFFFF));
-    g.drawRoundedRectangle (16.0f, 54.0f, static_cast<float> (getWidth() - 32), 34.0f, 6.0f, 0.8f);
-
-    g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
-    g.setColour (juce::Colour (0x88CBD5E1));
-    g.drawText ("ROOT KEY", 26, 54, 64, 34, juce::Justification::left);
-
-    int topOffset = 98;
+    g.setColour (HaloPalette::boneWhite);
+    g.fillRoundedRectangle (static_cast<float> (meterX), 17.0f, 104.0f * lvlL, 4.0f, 1.0f);
+    g.setColour (HaloPalette::amberGold);
+    g.fillRoundedRectangle (static_cast<float> (meterX), 26.0f, 104.0f * lvlR, 4.0f, 1.0f);
 
     if (currentTab == 0)
     {
         // ======================================================================
-        // TAB 0: STAGE VIEW (SPITFIRE / FFOSSO BOUTIQUE STAGE)
+        // TAB 0: 3-ZONE STAGE VIEW (MORPH FIELD + PACK BROWSER + 8-MACRO ROW + FOOTER)
         // ======================================================================
-        int setlistH = 40;
-        int barY = getHeight() - setlistH - 12;
-        int mainAreaBottom = barY - 10;
-        int rightX = getWidth() - 352;
 
-        // Subtle vertical studio hairline separating Hero Morph Field and Macro Section
-        g.setColour (juce::Colour (0x10FFFFFF));
-        g.drawVerticalLine (rightX - 10, static_cast<float> (topOffset + 6), static_cast<float> (mainAreaBottom - 6));
+        // Zone 3: FLEX-Style 8-Macro Row Container (y = 438..532)
+        juce::Rectangle<float> macroStrip (16.0f, 438.0f, static_cast<float> (getWidth() - 32), 94.0f);
+        g.setColour (HaloPalette::charcoal);
+        g.fillRoundedRectangle (macroStrip, 3.0f);
+        g.setColour (HaloPalette::hairline);
+        g.drawRoundedRectangle (macroStrip.reduced (0.5f), 3.0f, 1.0f);
 
-        // Subtle borderless dark glass veil behind the right macro column
-        juce::Rectangle<float> macroBackdrop (static_cast<float> (rightX - 2), static_cast<float> (topOffset + 2),
-                                              338.0f, static_cast<float> (mainAreaBottom - topOffset - 4));
-        g.setColour (juce::Colour (0x3607090E));
-        g.fillRoundedRectangle (macroBackdrop, 10.0f);
-
-        g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0x99A78BFA));
-        g.drawText ("S P A C E   &   S H I M M E R", rightX + 10, topOffset + 6, 260, 14, juce::Justification::left);
-
-        // Minimalist Resonance / Shimmer Visualizer (no boxy borders)
-        int vizTop = topOffset + 194;
-        int vizH = mainAreaBottom - vizTop;
-        juce::Rectangle<float> vizRect (static_cast<float> (rightX + 8), static_cast<float> (vizTop), 320.0f, static_cast<float> (vizH));
-
-        g.setColour (juce::Colour (0x0EFFFFFF));
-        g.drawHorizontalLine (vizTop - 4, static_cast<float> (rightX + 10), static_cast<float> (rightX + 328));
-
-        g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0x995EEAD4));
-        g.drawText ("R E S O N A N C E   F I E L D", rightX + 10, vizTop + 4, 260, 14, juce::Justification::left);
-
-        juce::Rectangle<float> waveBox (vizRect.getX() + 2.0f, vizRect.getY() + 22.0f, vizRect.getWidth() - 4.0f, vizRect.getHeight() - 74.0f);
-        g.setColour (juce::Colour (0x3805070B));
-        g.fillRoundedRectangle (waveBox, 6.0f);
-        g.setColour (juce::Colour (0x0CFFFFFF));
-        g.drawRoundedRectangle (waveBox, 6.0f, 0.8f);
-
-        juce::Path vizPath;
-        float midY = waveBox.getCentreY();
-        float ampY = waveBox.getHeight() * 0.40f;
-        float startX = waveBox.getX() + 8.0f;
-        float stepX  = (waveBox.getWidth() - 16.0f) / static_cast<float> (HaloEngineAudioProcessor::scopeSize - 1);
-        for (int i = 0; i < HaloEngineAudioProcessor::scopeSize; ++i)
+        float colW = macroStrip.getWidth() / 8.0f;
+        for (int c = 1; c < 8; ++c)
         {
-            float sample = audioProcessor.scopeSamples[static_cast<size_t> (i)].load (std::memory_order_relaxed);
-            float px = startX + i * stepX;
-            float py = midY - sample * ampY;
-            if (i == 0) vizPath.startNewSubPath (px, py);
-            else vizPath.lineTo (px, py);
+            float vx = macroStrip.getX() + static_cast<float> (c) * colW;
+            g.setColour (HaloPalette::hairline);
+            g.drawVerticalLine (static_cast<int> (vx), macroStrip.getY() + 12.0f, macroStrip.getBottom() - 12.0f);
         }
 
-        juce::ColourGradient scopeGrad (juce::Colour (0xff5EEAD4), waveBox.getX(), midY,
-                                        juce::Colour (0xffA78BFA), waveBox.getRight(), midY, false);
-        g.setColour (juce::Colour (0x305EEAD4));
-        g.strokePath (vizPath, juce::PathStrokeType (4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-        g.setGradientFill (scopeGrad);
-        g.strokePath (vizPath, juce::PathStrokeType (1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        // Performance & Setlist / Key Footer (y = 540..610)
+        juce::Rectangle<float> footerRect (16.0f, 540.0f, static_cast<float> (getWidth() - 32), 70.0f);
+        g.setColour (HaloPalette::charcoal);
+        g.fillRoundedRectangle (footerRect, 3.0f);
+        g.setColour (HaloPalette::hairline);
+        g.drawRoundedRectangle (footerRect.reduced (0.5f), 3.0f, 1.0f);
+        g.drawHorizontalLine (574, footerRect.getX() + 8.0f, footerRect.getRight() - 8.0f);
 
-        const std::array<std::pair<juce::String, float>, 4> meters {{
-            { "TIMBRE",  *audioProcessor.apvts.getRawParameterValue ("MORPH_X") },
-            { "BLOOM",   *audioProcessor.apvts.getRawParameterValue ("MORPH_Y") },
-            { "SHIMMER", *audioProcessor.apvts.getRawParameterValue ("SHIMMER_AMT") },
-            { "CLOUD",   *audioProcessor.apvts.getRawParameterValue ("AMBIENCE_MIX") }
-        }};
-        float barStartY = waveBox.getBottom() + 8.0f;
-        float colW = (vizRect.getWidth() - 18.0f) / 4.0f;
-        for (size_t m = 0; m < 4; ++m)
-        {
-            float bx = vizRect.getX() + static_cast<float> (m) * (colW + 6.0f);
-            g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
-            g.setColour (juce::Colour (0x88CBD5E1));
-            g.drawText (meters[m].first, static_cast<int> (bx), static_cast<int> (barStartY), static_cast<int> (colW), 11, juce::Justification::centred);
-
-            g.setColour (juce::Colour (0x16FFFFFF));
-            g.fillRoundedRectangle (bx, barStartY + 13.0f, colW, 3.5f, 1.75f);
-            g.setColour (m % 2 == 0 ? juce::Colour (0xff5EEAD4) : juce::Colour (0xffA78BFA));
-            g.fillRoundedRectangle (bx, barStartY + 13.0f, colW * juce::jlimit (0.0f, 1.0f, meters[m].second), 3.5f, 1.75f);
-
-            g.setFont (juce::FontOptions (8.5f, juce::Font::plain));
-            g.setColour (juce::Colour (0xB0E2E8F0));
-            g.drawText (juce::String (meters[m].second, 2), static_cast<int> (bx), static_cast<int> (barStartY + 19.0f), static_cast<int> (colW), 12, juce::Justification::centred);
-        }
-
-        // Sleek Floating Setlist Bar
-        g.setColour (juce::Colour (0x6207090E));
-        g.fillRoundedRectangle (16.0f, static_cast<float> (barY), static_cast<float> (getWidth() - 32), static_cast<float> (setlistH), 7.0f);
-        g.setColour (juce::Colour (0x10FFFFFF));
-        g.drawRoundedRectangle (16.0f, static_cast<float> (barY), static_cast<float> (getWidth() - 32), static_cast<float> (setlistH), 7.0f, 0.8f);
+        g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+        g.setColour (HaloPalette::mutedText);
+        g.drawText ("KEY", 26, 545, 30, 26, juce::Justification::left);
+        g.drawText ("OCT", 514, 545, 28, 26, juce::Justification::left);
 
         const auto& slots = setlistManager.getSlots();
         int curIdx = setlistManager.getCurrentSlotIndex();
         if (! slots.empty() && curIdx >= 0 && curIdx < static_cast<int> (slots.size()))
         {
             const std::array<juce::String, 12> noteNames { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
-            const std::array<juce::String, 3> octNames   { "LOW", "MID", "HIGH" };
+            const std::array<juce::String, 3> octNames   { "I", "II", "III" };
             const auto& slot = slots[static_cast<size_t> (curIdx)];
-            juce::String badge = "SETLIST  [" + juce::String (curIdx + 1) + "/" + juce::String (slots.size()) + "]    "
-                               + slot.songTitle + "    ·    KEY "
+            juce::String badge = "SETLIST [" + juce::String (curIdx + 1) + "/" + juce::String (slots.size()) + "]   "
+                               + slot.songTitle + "   ·   KEY "
                                + noteNames[static_cast<size_t> (juce::jlimit (0, 11, slot.keyIndex))] + " ("
                                + octNames[static_cast<size_t> (juce::jlimit (0, 2, slot.octaveIndex))] + ")";
-            g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
-            g.setColour (juce::Colour (0xffE2E8F0));
-            g.drawText (badge, 214, barY, 480, setlistH, juce::Justification::centred);
+            g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+            g.setColour (HaloPalette::boneWhite);
+            g.drawText (badge, 192, 576, 556, 28, juce::Justification::centred);
         }
     }
     else
     {
         // ======================================================================
-        // TAB 1: COMPACT SYNTH ENGINE VIEW
+        // TAB 1: NOCTUA / FLEX SYNTH ENGINE VIEW
         // ======================================================================
-        int cardTop = topOffset + 2;
-        int row1H = 156;
-        int row2Top = cardTop + row1H + 8;
-        int row2H = 118;
-        int row3Top = row2Top + row2H + 8;
-        int row3H = 106;
-
-        auto drawGlassCard = [&g] (float x, float y, float w, float h)
+        auto drawEngineCard = [&g] (float x, float y, float w, float h, const juce::String& title, juce::Colour titleCol)
         {
-            g.setColour (juce::Colour (0x8A0B0E15));
-            g.fillRoundedRectangle (x, y, w, h, 8.0f);
-            g.setColour (juce::Colour (0x14FFFFFF));
-            g.drawRoundedRectangle (x, y, w, h, 8.0f, 0.9f);
+            g.setColour (HaloPalette::charcoal);
+            g.fillRoundedRectangle (x, y, w, h, 3.0f);
+            g.setColour (HaloPalette::hairline);
+            g.drawRoundedRectangle (x + 0.5f, y + 0.5f, w - 1.0f, h - 1.0f, 3.0f, 1.0f);
+
+            g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+            g.setColour (titleCol);
+            g.drawText (title, static_cast<int> (x) + 12, static_cast<int> (y) + 6, static_cast<int> (w) - 24, 14, juce::Justification::left);
+
+            g.setColour (HaloPalette::hairline.withAlpha (0.6f));
+            g.drawHorizontalLine (static_cast<int> (y) + 22, x + 10.0f, x + w - 10.0f);
         };
 
-        // OSC A Card
-        drawGlassCard (16.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H));
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff5EEAD4));
-        g.drawText ("OSC A // WAVETABLE & WARP", 28, cardTop + 6, 240, 14, juce::Justification::left);
+        // Row 1 (y = 58..218)
+        drawEngineCard (16.0f,  58.0f, 458.0f, 160.0f, "OSC A  //  WAVETABLE & WARP", HaloPalette::boneWhite);
+        drawEngineCard (486.0f, 58.0f, 458.0f, 160.0f, "OSC B  //  SHIMMER LAYER & AIR", HaloPalette::amberGold);
 
-        // OSC B + Air Breath Card
-        drawGlassCard (464.0f, static_cast<float> (cardTop), 440.0f, static_cast<float> (row1H));
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0xffA78BFA));
-        g.drawText ("OSC B // SHIMMER LAYER & AIR", 476, cardTop + 6, 250, 14, juce::Justification::left);
+        // Row 2 (y = 228..354)
+        drawEngineCard (16.0f,  228.0f, 458.0f, 126.0f, "FILTER  //  ZDF ANALOG & DRIVE", HaloPalette::boneWhite);
+        drawEngineCard (486.0f, 228.0f, 458.0f, 126.0f, "MODULATION  //  LFO 1 (WT) & LFO 2 (CUT)", HaloPalette::amberGold);
 
-        // Row 2 Left: Filter + Saturation
-        drawGlassCard (16.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H));
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff7DD3FC));
-        g.drawText ("ZDF ANALOG FILTER & SATURATION", 28, row2Top + 6, 260, 14, juce::Justification::left);
+        // Row 3 (y = 364..502)
+        drawEngineCard (16.0f,  364.0f, 300.0f, 138.0f, "VOICING  //  HARMONIC MIXER", HaloPalette::boneWhite);
+        drawEngineCard (326.0f, 364.0f, 380.0f, 138.0f, "UNISON, GLIDE & ENVELOPE", HaloPalette::amberGold);
 
-        // Row 2 Right: LFO 1 & LFO 2
-        drawGlassCard (464.0f, static_cast<float> (row2Top), 440.0f, static_cast<float> (row2H));
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (juce::Colour (0xffF59E0B));
-        g.drawText ("MODULATION // LFO 1 (WT) & LFO 2 (CUTOFF)", 476, row2Top + 6, 300, 14, juce::Justification::left);
-
-        // Row 3 Left: 6-Voice Harmonic Mixer
-        drawGlassCard (16.0f, static_cast<float> (row3Top), 286.0f, static_cast<float> (row3H));
-        g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff5EEAD4));
-        g.drawText ("HARMONIC VOICING MIXER", 26, row3Top + 5, 220, 13, juce::Justification::left);
-
-        // Row 3 Middle: Unison, Glide & Envelope
-        drawGlassCard (310.0f, static_cast<float> (row3Top), 368.0f, static_cast<float> (row3H));
-        g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xffA78BFA));
-        g.drawText ("UNISON, GLIDE & ENVELOPE", 320, row3Top + 5, 240, 13, juce::Justification::left);
-
-        // Row 3 Right: Master Oscilloscope
-        juce::Rectangle<float> scopeRect (686.0f, static_cast<float> (row3Top), 218.0f, static_cast<float> (row3H));
-        drawGlassCard (scopeRect.getX(), scopeRect.getY(), scopeRect.getWidth(), scopeRect.getHeight());
-
-        g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
-        g.setColour (juce::Colour (0xff5EEAD4));
-        g.drawText ("OUTPUT SCOPE", 696, row3Top + 5, 140, 13, juce::Justification::left);
+        juce::Rectangle<float> scopeRect (716.0f, 364.0f, 228.0f, 138.0f);
+        drawEngineCard (scopeRect.getX(), scopeRect.getY(), scopeRect.getWidth(), scopeRect.getHeight(), "OUTPUT SCOPE", HaloPalette::boneWhite);
 
         juce::Path scopePath;
-        float midY = scopeRect.getCentreY() + 6.0f;
-        float ampY = scopeRect.getHeight() * 0.34f;
-        float startX = scopeRect.getX() + 10.0f;
-        float stepX  = (scopeRect.getWidth() - 20.0f) / static_cast<float> (HaloEngineAudioProcessor::scopeSize - 1);
+        float midY = scopeRect.getCentreY() + 10.0f;
+        float ampY = scopeRect.getHeight() * 0.30f;
+        float startX = scopeRect.getX() + 12.0f;
+        float stepX  = (scopeRect.getWidth() - 24.0f) / static_cast<float> (HaloEngineAudioProcessor::scopeSize - 1);
 
         for (int i = 0; i < HaloEngineAudioProcessor::scopeSize; ++i)
         {
@@ -799,44 +718,38 @@ void PluginEditor::paint (juce::Graphics& g)
             else scopePath.lineTo (px, py);
         }
 
-        g.setColour (juce::Colour (0xff5EEAD4).withAlpha (0.28f));
-        g.strokePath (scopePath, juce::PathStrokeType (3.5f));
-        g.setColour (juce::Colour (0xff5EEAD4));
-        g.strokePath (scopePath, juce::PathStrokeType (1.6f));
+        g.setColour (HaloPalette::amberGold.withAlpha (0.24f));
+        g.strokePath (scopePath, juce::PathStrokeType (3.2f));
+        g.setColour (HaloPalette::boneWhite);
+        g.strokePath (scopePath, juce::PathStrokeType (1.4f));
+
+        // Compact Key/Octave/Drone Bar above keyboard (y = 508..538)
+        g.setColour (HaloPalette::charcoal);
+        g.fillRoundedRectangle (16.0f, 508.0f, static_cast<float> (getWidth() - 32), 30.0f, 2.0f);
+        g.setColour (HaloPalette::hairline);
+        g.drawRoundedRectangle (16.5f, 508.5f, static_cast<float> (getWidth() - 33), 29.0f, 2.0f, 1.0f);
+
+        g.setFont (juce::FontOptions (8.5f, juce::Font::bold));
+        g.setColour (HaloPalette::mutedText);
+        g.drawText ("KEY", 26, 510, 30, 26, juce::Justification::left);
+        g.drawText ("OCT", 514, 510, 28, 26, juce::Justification::left);
     }
 }
 
 void PluginEditor::resized()
 {
-    // Top Header Controls
-    stageTabButton.setBounds   (248, 10, 68, 28);
-    synthTabButton.setBounds   (320, 10, 96, 28);
+    // Top Header Controls (y = 0..48)
+    stageTabButton.setBounds   (212, 10, 62, 28);
+    synthTabButton.setBounds   (278, 10, 66, 28);
 
-    prevPresetButton.setBounds (424, 10, 20, 28);
-    presetSelector.setBounds   (446, 10, 178, 28);
-    nextPresetButton.setBounds (626, 10, 20, 28);
-    initPresetButton.setBounds (652, 10, 44, 28);
-    savePresetButton.setBounds (700, 10, 48, 28);
+    prevPresetButton.setBounds (362, 10, 22, 28);
+    presetSelector.setBounds   (386, 10, 220, 28);
+    nextPresetButton.setBounds (608, 10, 22, 28);
+    initPresetButton.setBounds (638, 10, 44, 28);
+    savePresetButton.setBounds (686, 10, 46, 28);
 
-    masterVolLabel.setBounds   (756, 2,  48, 11);
-    masterVolSlider.setBounds  (761, 13, 38, 34);
-
-    // Always-Visible Global Root Key + Octave Bar (y = 54..88)
-    int kx = 92;
-    for (int i = 0; i < 12; ++i)
-    {
-        globalKeyButtons[static_cast<size_t> (i)].setBounds (kx + i * 36, 58, 33, 26);
-    }
-
-    int ox = kx + 12 * 36 + 12;
-    octaveButtons[0].setBounds (ox,       58, 44, 26);
-    octaveButtons[1].setBounds (ox + 47,  58, 50, 26);
-    octaveButtons[2].setBounds (ox + 100, 58, 74, 26);
-
-    dronePowerButton.setBounds  (getWidth() - 178, 58, 82, 26);
-    prayerMacroButton.setBounds (getWidth() - 90,  58, 68, 26);
-
-    int topOffset = 98;
+    masterVolLabel.setBounds   (748, 2,  50, 10);
+    masterVolSlider.setBounds  (755, 12, 36, 34);
 
     auto placeKnob = [] (juce::Slider& s, juce::Label& l, int x, int y, int w, int h)
     {
@@ -844,96 +757,113 @@ void PluginEditor::resized()
         s.setBounds (x, y + 13, w, h);
     };
 
-    // ==========================================================================
-    // TAB 0: STAGE VIEW LAYOUT
-    // ==========================================================================
-    int setlistH = 40;
-    int barY = getHeight() - setlistH - 12;
-    int mainAreaBottom = barY - 10;
-
-    int rightX = getWidth() - 352;
-    morphPad.setBounds (16, topOffset + 2, rightX - 32, mainAreaBottom - (topOffset + 2));
-
-    int kW = 78;
-    int kH = 56;
-    int r1Y = topOffset + 24;
-    int r2Y = r1Y + kH + 22;
-
-    placeKnob (droneLevelSlider, droneLevelLabel, rightX + 8,   r1Y, kW, kH);
-    placeKnob (shimmerSlider,    shimmerLabel,    rightX + 89,  r1Y, kW, kH);
-    placeKnob (decaySlider,      decayLabel,      rightX + 170, r1Y, kW, kH);
-    placeKnob (mixSlider,        mixLabel,        rightX + 251, r1Y, kW, kH);
-
-    placeKnob (spaceWarpSlider,  spaceWarpLabel,  rightX + 44,  r2Y, kW, kH);
-    placeKnob (spaceModSlider,   spaceModLabel,   rightX + 130, r2Y, kW, kH);
-    placeKnob (spaceDampSlider,  spaceDampLabel,  rightX + 216, r2Y, kW, kH);
-
-    prevSongButton.setBounds   (24,  barY + 7, 88, 26);
-    nextSongButton.setBounds   (118, barY + 7, 88, 26);
-    addSongButton.setBounds    (742, barY + 7, 86, 26);
-    removeSongButton.setBounds (834, barY + 7, 58, 26);
-
-    // ==========================================================================
-    // TAB 1: COMPACT SYNTH ENGINE LAYOUT
-    // ==========================================================================
-    int cardTop = topOffset + 2;
-    int row1H = 156;
-    int row2Top = cardTop + row1H + 8;
-    int row2H = 118;
-    int row3Top = row2Top + row2H + 8;
-    int row3H = 106;
-
-    // OSC A Card
-    oscATableBox.setBounds    (28, cardTop + 24, 186, 22);
-    oscAWarpModeBox.setBounds (28, cardTop + 50, 186, 22);
-    oscAPreview.setBounds     (28, cardTop + 78, 186, 68);
-
-    placeKnob (oscAPosSlider,   oscAPosLabel,   224, cardTop + 34, 72, 76);
-    placeKnob (oscAWarpSlider,  oscAWarpLabel,  300, cardTop + 34, 72, 76);
-    placeKnob (oscALevelSlider, oscALevelLabel, 376, cardTop + 34, 72, 76);
-
-    // OSC B Card
-    oscBTableBox.setBounds (476, cardTop + 24, 186, 22);
-    oscBPreview.setBounds  (476, cardTop + 52, 186, 94);
-
-    placeKnob (oscBPosSlider,   oscBPosLabel,   668, cardTop + 34, 56, 66);
-    placeKnob (oscBOctSlider,   oscBOctLabel,   726, cardTop + 34, 56, 66);
-    placeKnob (oscBLevelSlider, oscBLevelLabel, 784, cardTop + 34, 56, 66);
-    placeKnob (airNoiseSlider,  airNoiseLabel,  842, cardTop + 34, 56, 66);
-
-    // Row 2 Left: Filter + Saturation
-    filterModeBox.setBounds (28, row2Top + 26, 154, 24);
-    placeKnob (filterResSlider, filterResLabel, 194, row2Top + 22, 82, 72);
-    placeKnob (filterEnvSlider, filterEnvLabel, 280, row2Top + 22, 82, 72);
-    placeKnob (driveSlider,     driveLabel,     366, row2Top + 22, 82, 72);
-
-    // Row 2 Right: LFO 1 & LFO 2
-    lfo1ShapeBox.setBounds (476, row2Top + 26, 102, 24);
-    placeKnob (lfo1RateSlider, lfo1RateLabel, 582, row2Top + 22, 52, 66);
-    placeKnob (lfo1WtSlider,   lfo1WtLabel,   635, row2Top + 22, 52, 66);
-
-    lfo2ShapeBox.setBounds (694, row2Top + 26, 102, 24);
-    placeKnob (lfo2RateSlider, lfo2RateLabel, 800, row2Top + 22, 52, 66);
-    placeKnob (lfo2CutSlider,  lfo2CutLabel,  853, row2Top + 22, 52, 66);
-
-    // Row 3 Left: 6-Voice Harmonic Mixer Faders
-    for (size_t i = 0; i < 6; ++i)
+    if (currentTab == 0)
     {
-        int fx = 24 + static_cast<int> (i) * 45;
-        voiceLabels[i].setBounds (fx, row3Top + 20, 40, 12);
-        voiceFaders[i].setBounds (fx + 6, row3Top + 33, 28, row3H - 38);
+        // Global Key/Octave/Drone inside Footer Top Row (y = 545..571)
+        int kx = 58;
+        for (int i = 0; i < 12; ++i)
+            globalKeyButtons[static_cast<size_t> (i)].setBounds (kx + i * 37, 545, 34, 24);
+
+        int ox = 544;
+        for (int o = 0; o < 3; ++o)
+            octaveButtons[static_cast<size_t> (o)].setBounds (ox + o * 38, 545, 34, 24);
+
+        dronePowerButton.setBounds  (760, 545, 86, 24);
+        prayerMacroButton.setBounds (852, 545, 82, 24);
+
+        // Setlist Controls inside Footer Bottom Row (y = 577..603)
+        prevSongButton.setBounds   (24,  577, 76, 25);
+        nextSongButton.setBounds   (104, 577, 76, 25);
+        addSongButton.setBounds    (760, 577, 86, 25);
+        removeSongButton.setBounds (852, 577, 82, 25);
+    }
+    else
+    {
+        // Compact Key/Octave/Drone above MIDI Keyboard (y = 511..535)
+        int kx = 58;
+        for (int i = 0; i < 12; ++i)
+            globalKeyButtons[static_cast<size_t> (i)].setBounds (kx + i * 37, 511, 34, 24);
+
+        int ox = 544;
+        for (int o = 0; o < 3; ++o)
+            octaveButtons[static_cast<size_t> (o)].setBounds (ox + o * 38, 511, 34, 24);
+
+        dronePowerButton.setBounds  (760, 511, 86, 24);
+        prayerMacroButton.setBounds (852, 511, 82, 24);
     }
 
-    // Row 3 Middle: Unison, Glide & Envelope
-    int gStartX = 316;
-    int gW = 70;
-    placeKnob (detuneSlider,  detuneLabel,  gStartX + gW * 0, row3Top + 22, gW, 64);
-    placeKnob (widthSlider,   widthLabel,   gStartX + gW * 1, row3Top + 22, gW, 64);
-    placeKnob (glideSlider,   glideLabel,   gStartX + gW * 2, row3Top + 22, gW, 64);
-    placeKnob (attackSlider,  attackLabel,  gStartX + gW * 3, row3Top + 22, gW, 64);
-    placeKnob (releaseSlider, releaseLabel, gStartX + gW * 4, row3Top + 22, gW, 64);
+    // ==========================================================================
+    // TAB 0: 3-ZONE STAGE VIEW LAYOUT
+    // ==========================================================================
+    morphPad.setBounds    (16,  58, 620, 372);
+    packBrowser.setBounds (648, 58, 296, 372);
 
-    // Compact Keyboard along bottom
-    int kbY = row3Top + row3H + 8;
-    midiKeyboard.setBounds (16, kbY, getWidth() - 32, getHeight() - kbY - 8);
+    const int stripX = 16;
+    const int stripY = 444;
+    const int colW   = (getWidth() - 32) / 8; // 116px per macro
+    const int kW     = 84;
+    const int kH     = 68;
+    const int kOff   = (colW - kW) / 2;
+
+    placeKnob (droneLevelSlider,  droneLevelLabel,  stripX + colW * 0 + kOff, stripY, kW, kH);
+    placeKnob (timbreMacroSlider, timbreMacroLabel, stripX + colW * 1 + kOff, stripY, kW, kH);
+    placeKnob (shimmerSlider,     shimmerLabel,     stripX + colW * 2 + kOff, stripY, kW, kH);
+    placeKnob (spaceMixSlider,    spaceMixLabel,    stripX + colW * 3 + kOff, stripY, kW, kH);
+    placeKnob (spaceWarpSlider,   spaceWarpLabel,   stripX + colW * 4 + kOff, stripY, kW, kH);
+    placeKnob (spaceModSlider,    spaceModLabel,    stripX + colW * 5 + kOff, stripY, kW, kH);
+    placeKnob (spaceDampSlider,   spaceDampLabel,   stripX + colW * 6 + kOff, stripY, kW, kH);
+    placeKnob (airMacroSlider,    airMacroLabel,    stripX + colW * 7 + kOff, stripY, kW, kH);
+
+    // ==========================================================================
+    // TAB 1: SYNTH ENGINE LAYOUT
+    // ==========================================================================
+    // Row 1 (y = 58..218)
+    oscATableBox.setBounds    (28, 86,  194, 22);
+    oscAWarpModeBox.setBounds (28, 112, 194, 22);
+    oscAPreview.setBounds     (28, 140, 194, 68);
+
+    placeKnob (oscAPosSlider,   oscAPosLabel,   232, 96, 76, 82);
+    placeKnob (oscAWarpSlider,  oscAWarpLabel,  310, 96, 76, 82);
+    placeKnob (oscALevelSlider, oscALevelLabel, 388, 96, 76, 82);
+
+    oscBTableBox.setBounds (498, 86,  194, 22);
+    oscBPreview.setBounds  (498, 114, 194, 94);
+
+    placeKnob (oscBPosSlider,   oscBPosLabel,   698, 96, 60, 74);
+    placeKnob (oscBOctSlider,   oscBOctLabel,   759, 96, 60, 74);
+    placeKnob (oscBLevelSlider, oscBLevelLabel, 820, 96, 60, 74);
+    placeKnob (airNoiseSlider,  airNoiseLabel,  881, 96, 60, 74);
+
+    // Row 2 (y = 228..354)
+    filterModeBox.setBounds (28, 260, 160, 24);
+    placeKnob (filterResSlider, filterResLabel, 200, 256, 86, 78);
+    placeKnob (filterEnvSlider, filterEnvLabel, 290, 256, 86, 78);
+    placeKnob (driveSlider,     driveLabel,     380, 256, 86, 78);
+
+    lfo1ShapeBox.setBounds (498, 260, 102, 24);
+    placeKnob (lfo1RateSlider, lfo1RateLabel, 604, 256, 56, 72);
+    placeKnob (lfo1WtSlider,   lfo1WtLabel,   662, 256, 56, 72);
+
+    lfo2ShapeBox.setBounds (724, 260, 102, 24);
+    placeKnob (lfo2RateSlider, lfo2RateLabel, 830, 256, 54, 72);
+    placeKnob (lfo2CutSlider,  lfo2CutLabel,  886, 256, 54, 72);
+
+    // Row 3 (y = 364..502)
+    for (size_t i = 0; i < 6; ++i)
+    {
+        int fx = 26 + static_cast<int> (i) * 47;
+        voiceLabels[i].setBounds (fx, 392, 42, 12);
+        voiceFaders[i].setBounds (fx + 7, 406, 28, 86);
+    }
+
+    int gStartX = 334;
+    int gW = 73;
+    placeKnob (detuneSlider,  detuneLabel,  gStartX + gW * 0, 396, gW, 74);
+    placeKnob (widthSlider,   widthLabel,   gStartX + gW * 1, 396, gW, 74);
+    placeKnob (glideSlider,   glideLabel,   gStartX + gW * 2, 396, gW, 74);
+    placeKnob (attackSlider,  attackLabel,  gStartX + gW * 3, 396, gW, 74);
+    placeKnob (releaseSlider, releaseLabel, gStartX + gW * 4, 396, gW, 74);
+
+    // MIDI Keyboard along bottom of Engine view (y = 544..610)
+    midiKeyboard.setBounds (16, 544, getWidth() - 32, 66);
 }

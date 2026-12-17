@@ -1,151 +1,242 @@
 # ninja log v7
-8	136	1794687807281589701	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
-69	79	1794675630765216134	HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	d748b935a4a5a24e
-69	79	1794675630765216134	/home/shauryaj/AudioDev/HaloEngine/build/HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	d748b935a4a5a24e
-140	277	1794686609398708335	CMakeFiles/HaloEngine_vst3_helper	dacb05660d16ca3c
-140	277	1794686609398708335	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	dacb05660d16ca3c
-139	15385	1794686609397708352	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	b46713aeccec0f48
-84	53774	1794677460480502442	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors/juce_audio_processors.cpp.o	42af0aef22dd97c0
-137	16039	1794686609395708387	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	20ce9ddaadfe28d8
-85	43561	1794677460480848248	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_extra/juce_gui_extra.cpp.o	987b69d94c4e6994
-88	38210	1794677460482673379	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o	62f90a1e51f564e6
-38211	88306	1794677498606296221	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o	d403f391210268b2
-88310	89893	1794677548704800596	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o	19511d6ec94af652
-89900	93734	1794677550294784867	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o	cf9732081c12e8a2
-90064	91702	1794677550458783244	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o	2dd0ecf900ff24a1
-86	90064	1794677460481754114	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics.cpp.o	9e8323a9ed69182c
-91704	94066	1794677552098767020	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o	83a9906df9a788d1
-42085	107747	1794677502480257896	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o	30987a192a01b617
-94068	97400	1794677554462743633	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dec.c.o	85f81724577e899d
-35823	105898	1794677496221319816	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o	bd872589c60df8d5
-102778	104070	1794677563172657545	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o	2e338cae61db0216
-102043	104432	1794677562437664797	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o	d20b067d8c9bbd0f
-104072	108407	1794677564466644777	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o	c0e4f022d656ab2a
-105904	107077	1794677566298626701	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o	9370cae36d8c37f4
-104436	107994	1794677564830641186	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o	84759efe071bc9b5
-97407	102775	1794677557801710600	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o	6c7bf69811b6f6bf
-93736	102039	1794677554131746907	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o	ee75b441db0cf52d
-107750	109130	1794677568144608486	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o	1ad27b08d71a4f8e
-107999	109251	1794677568393606030	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_utils.c.o	d679a10014b89081
-107080	115188	1794677567475615087	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_enc.c.o	92b2af2812ddd77c
-115191	115300	1794677575585535067	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o	3d08e5fcb254b2e3
-115301	119016	1794677575695533982	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_zlib.c.o	151c0b74544376f
-108409	116528	1794677568803601985	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o	f7957fa141ce755f
-109133	134850	1794677569528594831	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_events/juce_events.cpp.o	7d073aefd6750e50
-132334	132389	1794677592729365909	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o	a2b6c84f954aba39
-132390	132434	1794677592785365356	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o	d18137827a2799d1
-116528	132334	1794677576923521865	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_data_structures/juce_data_structures.cpp.o	237d31e38ef083c4
-119017	154686	1794677579412497306	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.cpp.o	c92fca5a586a9d9
-109254	145330	1794677569648593647	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core.cpp.o	ad951f73e7a8ddd4
-154690	156696	1794677615085145325	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o	37e83d3c0c35e86d
-132435	164766	1794677592830364912	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_basics/juce_audio_basics.cpp.o	37d95880841ffa5a
-163073	164313	1794677623468062610	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_ogg.c.o	9421592582e97092
-156699	163073	1794677617094125502	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o	9f18e400a4ed234
-164775	168770	1794677625170045817	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o	7db76c100e3be7b6
-134858	183933	1794677595254340995	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_utils/juce_audio_utils.cpp.o	2a90001b861387fa
-164319	178813	1794677624715050306	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opus.c.o	8ac94fc78493ce1b
-179	278	1794677897624510746	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	8ea551d4bb55dcc4
-182	291	1794677897626357492	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	26e210c90b156ef2
-182	294	1794677897627357482	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	d5c8784d39b00277
-185	263	1794677897629357462	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	218ad49a555172af
-145334	185454	1794677605730237629	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats.cpp.o	6780b8394b96981d
-279	471	1794677897723356535	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	41633c883c545af9
-291	485	1794677897735356416	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	dc9a09d33dad3e2e
-294	419	1794677897738356387	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	ddfa1e132d2729f0
-8523	8628	1794677905967275192	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	efebdf7737a5e659
-8524	8598	1794677905968275182	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	a6f8954e204f58f7
-8525	8617	1794677905969275172	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	c03174607e727ae8
-8526	8632	1794677905970275162	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	f308ce799916480c
-8530	8605	1794677905974275123	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	eb7741761d7c9847
-8598	8663	1794677906042274452	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	817ff43607fededd
-8606	8688	1794677906050274373	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	e24b5047396d7d12
-43564	177463	1794677503959243265	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics.cpp.o	298cc0b5b384b10
-265	13644	1794677897710356663	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	fec1b88ed5c3263b
-177466	197404	1794677637860920596	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_dsp/juce_dsp.cpp.o	61a53fa9dd40f5d4
-168773	198459	1794677629168006369	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_devices/juce_audio_devices.cpp.o	568ed6dfad57f9e1
-53777	192502	1794677514173132179	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o	b422ef965d6d5489
-16040	19283	1794686625300417648	HaloEngine_artefacts/libHalo Ambient Engine_SharedCode.a	91ac42dfbb699a3b
-19283	25346	1794686628542354712	HaloEngine_artefacts/Standalone/Halo Ambient Engine	8fa006891257aa1b
-8618	29978	1794677906062274255	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	799cb58c64b34e85
-19285	25747	1794686628544354673	HaloEngine_artefacts/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	c83d87f5ed98402a
-128	9403	1794687810924474683	build.ninja	ff85d6303eabc726
-128	9403	1794687810915578184	/home/shauryaj/AudioDev/HaloEngine/build/cmake_install.cmake	ff85d6303eabc726
-128	9403	1794687810917578178	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/cmake_install.cmake	ff85d6303eabc726
-128	9403	1794687810919255997	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/modules/cmake_install.cmake	ff85d6303eabc726
-128	9403	1794687810920578168	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/cmake_install.cmake	ff85d6303eabc726
-128	9403	1794687810922436279	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/juceaide/cmake_install.cmake	ff85d6303eabc726
-138	3754	1794687810924474683	build.ninja	ff85d6303eabc726
-138	3754	1794687810924474683	/home/shauryaj/AudioDev/HaloEngine/build/cmake_install.cmake	ff85d6303eabc726
-138	3754	1794687810924474683	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/cmake_install.cmake	ff85d6303eabc726
-138	3754	1794687810924474683	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/modules/cmake_install.cmake	ff85d6303eabc726
-138	3754	1794687810924474683	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/cmake_install.cmake	ff85d6303eabc726
-138	3754	1794687810924474683	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/juceaide/cmake_install.cmake	ff85d6303eabc726
-5	104	1794687811032577813	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
-120	135	1794687811160577407	HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	d748b935a4a5a24e
-120	135	1794687811160577407	/home/shauryaj/AudioDev/HaloEngine/build/HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	d748b935a4a5a24e
-120	16575	1794687811149367000	CMakeFiles/HaloEngine_vst3_helper	dacb05660d16ca3c
-120	16575	1794687811149367000	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	dacb05660d16ca3c
-137	21943	1794687811164577395	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	3b7736e7329b4179
-143	32909	1794687811173577366	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_extra/juce_gui_extra.cpp.o	8964bc6468d50688
-138	35134	1794687811166577388	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors/juce_audio_processors.cpp.o	ae20dc6979072252
-135	37764	1794687811164099216	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	f0dc410a330c5eaf
-16581	42235	1794687827609525277	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o	63d2d78fdb48989e
-146	65934	1794687811175461014	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics.cpp.o	2db41622616d641f
-65934	68011	1794687876962368865	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o	c73a4959cab0a472
-32912	71509	1794687843940473520	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o	b2728f8f59af5607
-68026	71572	1794687879054362235	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o	aa6b0aff6c4012dc
-71574	75123	1794687882602350991	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o	10a2f8da4cdce42b
-71521	75569	1794687882549351159	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o	54db44531e13f690
-35135	78998	1794687846164244532	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o	2629ac88c6d42b98
-75569	80434	1794687886597338330	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dec.c.o	dcef674c9cd8523e
-75130	80935	1794687886158339721	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o	4dff8099c384ac98
-80935	84862	1794687891963321324	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o	fc1feed0c8e17aa2
-80438	87111	1794687891466322899	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o	844cc77db92f9ddc
-78999	87202	1794687890027327459	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o	c6b0a4fb581143c3
-84863	87325	1794687895891308875	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o	aa5120af2e4cd4ef
-87203	88669	1794687898232301456	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o	41384825588427dc
-21946	89567	1794687832975508270	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o	e5a01e4d5634d8a0
-88669	89590	1794687899698296810	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o	2c54e9af4ae78034
-87112	91182	1794687898141301744	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o	dafa87d749f765b1
-89569	92244	1794687900597293960	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_utils.c.o	5582862d39199285
-87338	94894	1794687898366301031	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_enc.c.o	19417c1476729c81
-94895	95098	1794687905923277081	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o	bc06322f80fed807
-95100	98771	1794687906128276431	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_zlib.c.o	28b12e92f36176fd
-89590	108150	1794687900618293894	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o	9436d7b24cf53e2b
-91182	114000	1794687902210288848	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_events/juce_events.cpp.o	c62619831f0bd266
-114008	114127	1794687925038216501	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o	39a20540faade714
-114130	114259	1794687925158216121	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o	1d23052ecf3ce1c
-98772	115659	1794687909800264794	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_data_structures/juce_data_structures.cpp.o	a1caffd59955d635
-92250	136814	1794687903279285461	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core.cpp.o	5db11c05d5f67470
-108159	151128	1794687919187235044	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.cpp.o	ef7baf7faca4a6da
-151129	153806	1794687962157098862	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o	78c4126820240b58
-114262	159471	1794687925290215703	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_basics/juce_audio_basics.cpp.o	d2de93aea0ac4cea
-153807	159713	1794687964835090375	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o	821c57170543b737
-159477	161364	1794687970506072402	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_ogg.c.o	91fdc8671b2fec3b
-161367	168227	1794687972396066412	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o	c61d1380c52402d4
-115665	170726	1794687926693211256	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_utils/juce_audio_utils.cpp.o	d61e6f96e6ae44aa
-37768	176047	1794687848796458130	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics.cpp.o	7cac057ad38b2420
-176047	176185	1794687987075031126	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	82ce025d8670a5b0
-176186	176251	1794687987214030796	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	b47c2f74ee0adec0
-176258	176324	1794687987286030625	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	e838b6bf6415c47b
-176327	176411	1794687987355030461	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	c90f6e68d60817ee
-159716	177955	1794687970744071648	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opus.c.o	d9fbf5e02608e4ad
-177959	178117	1794687988987026589	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	8d7013b948ef11e4
-178125	178255	1794687989153026195	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	1836febe5c84ca83
-178258	178415	1794687989286025880	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	1445cb1770837aaf
-178421	178516	1794687989452025486	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	61ecc479c7edd9ac
-178520	178633	1794687989548025258	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	b4cc4e6c12ef1248
-178633	178840	1794687989661024990	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	74d2639eeb48ea03
-178849	179130	1794687989877024478	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	bd7090b61904f4bf
-179133	179222	1794687990163023799	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	2b896d7c8cd26d7a
-179224	179281	1794687990253023586	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	823e81d24bf3cbcf
-179283	179327	1794687990314023441	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	a805d8a05db77b14
-136822	181588	1794687947850144205	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats.cpp.o	bfecb2efe0c8cbc9
-42240	196346	1794687853269443954	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o	10d3abfe901776f
-170726	200594	1794687981755043748	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_dsp/juce_dsp.cpp.o	73778d4ff79bb7f8
-176414	201609	1794687987442030255	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	410c51f757c15542
-168227	206505	1794687979257049674	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_devices/juce_audio_devices.cpp.o	e225b0524699bf71
+33	218	1795017723003391480	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+87	98	1794758587021949963	HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	256e749f9f7ea289
+87	98	1794758587021949963	/home/shauryaj/AudioDev/HaloEngine/build/HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	256e749f9f7ea289
+105	272	1794762799807354394	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+105	272	1794762799807354394	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+104	16275	1794762799806183225	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+99	42995	1794758587025398625	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors/juce_audio_processors.cpp.o	7dc5eb5fc61dbe91
+104	16742	1794762799804507394	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+101	42435	1794758587025949924	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_extra/juce_gui_extra.cpp.o	d4d0be510532b384
+13900	40586	1794758600824814198	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o	ff3d9a32347aa5a7
+35542	90478	1794758622466601329	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o	60d57640ca7479fd
+68297	71057	1794758655222388627	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o	bfe388979e7193cf
+71058	76766	1794758657983375820	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o	16d24a27c2beeb47
+76769	78771	1794758663695349325	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o	135391e41a74b1f1
+101	68296	1794758587027368568	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics.cpp.o	3642093855ab7a7f
+78774	81172	1794758665699340029	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o	78d29db7b0965f31
+40589	82136	1794758627513551688	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o	9d9735c5132ade9d
+82136	85406	1794758669061324435	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dec.c.o	fca6cf603587852e
+32685	106979	1794758619610629421	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o	fda3d6e33a41983e
+90488	92702	1794758677413285694	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o	f28fbb28040f8dd6
+88333	90952	1794758675259295685	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o	868f6ea37034ebc8
+90954	95899	1794758677879283532	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o	8dc1194437036dc5
+92705	93754	1794758679630275410	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o	2aa5adaf277d660b
+91159	94244	1794758678084282582	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o	80c092c3528d3cee
+85409	91159	1794758672334309253	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o	224d8e67b4c12d3d
+81175	88333	1794758668100328892	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o	1b75a426495b3c4f
+94247	95056	1794758681173268253	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o	81897d721f7bfc4
+95058	95941	1794758681983264496	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_utils.c.o	10506a2dd248c62b
+93757	99945	1794758680682270531	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_enc.c.o	bc03d4e19a671f86
+104101	104190	1794758691026222550	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o	63e87efea1833b45
+104192	107153	1794758691117222128	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_zlib.c.o	9c24f347a8aac158
+95901	104094	1794758682826260586	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o	21c1f156f40a4824
+95953	119401	1794758682878260345	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_events/juce_events.cpp.o	19c114d16bb0f08
+119406	119518	1794758706331110507	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o	6f8d42a0d2e7644a
+119518	119653	1794758706443109344	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o	e695c179b8e50c2f
+106982	119570	1794758693907209187	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_data_structures/juce_data_structures.cpp.o	2e3a27eb1c445a54
+107155	148033	1794758694080208384	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.cpp.o	83c359b80dde4dd
+99945	146914	1794758686870241828	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core.cpp.o	ee5e749735c704d9
+148047	150661	1794758734971813127	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o	ee7c8cbd0f82a8ac
+119571	151467	1794758706497108783	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_basics/juce_audio_basics.cpp.o	3e3c0dfc1cc0277a
+151470	152749	1794758738394777586	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_ogg.c.o	1f553a339c07b278
+150664	155386	1794758737589785945	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o	b15e54e85a623e90
+155387	160303	1794758742311736916	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o	2929911e4e71441e
+119655	168148	1794758706580107921	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_utils/juce_audio_utils.cpp.o	1a80f3b0420861f4
+152751	164070	1794758739675764286	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opus.c.o	c2559917a6221af6
+164073	164154	1794758750997646729	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	83d6015d0a916918
+164157	164246	1794758751081645857	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	bff4c3dbb292abd1
+164249	164374	1794758751173644902	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	a7d1479ef1480352
+164378	164455	1794758751302643563	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	c0ed7bb179178c9a
+146918	187095	1794758733843824839	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats.cpp.o	d1af5ea27ee7feb4
+168151	168399	1794758755075604387	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	59661282e3552623
+168399	168471	1794758755323601812	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	14fcba7581927f7e
+168471	168582	1794758755395601065	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	53aa353c1ad9fc62
+168585	168666	1794758755509599881	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	c039ef3304214a3d
+168669	168761	1794758755593599009	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	57403280ffc1bad7
+168764	168877	1794758755688598023	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	ec4e9733cfe355a9
+168880	168961	1794758755806596797	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	6ec8c1b475218924
+168964	169043	1794758755888595946	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	4de6fd538ec2ebc0
+169045	169144	1794758755969595105	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	353242ecb7be5c5
+169144	169255	1794758756068594077	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	caf466f87ac88272
+42438	161054	1794758629362533501	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics.cpp.o	c78514bea9b5b05d
+164458	193042	1794758751382642732	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	7517e2f92ec8142d
+161061	194194	1794758747986677993	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_dsp/juce_dsp.cpp.o	65ce049037fba188
+160304	201665	1794758747229685852	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_devices/juce_audio_devices.cpp.o	29286d63930293f7
+42998	195471	1794758629924285893	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o	6432f20a229a83dd
 206505	210358	1794688017532958861	HaloEngine_artefacts/libHalo Ambient Engine_SharedCode.a	91ac42dfbb699a3b
-179328	212708	1794687990356023341	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	d1ba0e1551eebe5c
 210360	215212	1794688021387949715	HaloEngine_artefacts/Standalone/Halo Ambient Engine	a8d2635ccab6b397
+169258	213725	1794758756182592893	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	7d9c394494b7f04d
 212708	217529	1794688023735944144	HaloEngine_artefacts/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	b548ece548f63ad1
+75	1627	1795017725240343808	build.ninja	ff85d6303eabc726
+75	1627	1795017725236343893	/home/shauryaj/AudioDev/HaloEngine/build/cmake_install.cmake	ff85d6303eabc726
+75	1627	1795017725236343893	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/cmake_install.cmake	ff85d6303eabc726
+75	1627	1795017725237343872	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/modules/cmake_install.cmake	ff85d6303eabc726
+75	1627	1795017725237343872	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/cmake_install.cmake	ff85d6303eabc726
+75	1627	1795017725238343851	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/juceaide/cmake_install.cmake	ff85d6303eabc726
+16743	20943	1794762816443525046	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+20944	27567	1794762820644534130	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+20944	27562	1794762820646326869	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+219	2331	1795017725240343808	build.ninja	ff85d6303eabc726
+219	2331	1795017725240343808	/home/shauryaj/AudioDev/HaloEngine/build/cmake_install.cmake	ff85d6303eabc726
+219	2331	1795017725240343808	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/cmake_install.cmake	ff85d6303eabc726
+219	2331	1795017725240343808	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/modules/cmake_install.cmake	ff85d6303eabc726
+219	2331	1795017725240343808	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/cmake_install.cmake	ff85d6303eabc726
+219	2331	1795017725240343808	/home/shauryaj/AudioDev/HaloEngine/build/JUCE/extras/Build/juceaide/cmake_install.cmake	ff85d6303eabc726
+5	73	1795017725306342401	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+94	194	1795017725396400220	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+94	194	1795017725396400220	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+94	14501	1795017725396061520	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+94	14579	1795017725395340505	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+14579	19209	1795017739880031817	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+19209	28146	1795017744509933148	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+19210	28337	1795017744510933126	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+5	73	1795018023750766856	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+73	240	1795018023818765683	clean	fd74750d5dc47f94
+6	74	1795018023995762630	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+83	93	1795018024081761146	HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	256e749f9f7ea289
+83	93	1795018024081761146	/home/shauryaj/AudioDev/HaloEngine/build/HaloEngine_artefacts/JuceLibraryCode/JuceHeader.h	256e749f9f7ea289
+84	218	1795018024073761284	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+84	218	1795018024073761284	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+93	29072	1795018024082761129	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+225	30720	1795018024214758852	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_2.cpp.o	ff3d9a32347aa5a7
+93	36527	1795018024084166681	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+94	48562	1795018024084470603	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors/juce_audio_processors.cpp.o	7dc5eb5fc61dbe91
+95	57399	1795018024084761094	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_extra/juce_gui_extra.cpp.o	d4d0be510532b384
+98	85667	1795018024087761043	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics.cpp.o	3642093855ab7a7f
+85667	88050	1795018109656426346	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Sheenbidi.c.o	bfe388979e7193cf
+88050	92159	1795018112040392924	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_1.c.o	16d24a27c2beeb47
+92160	94246	1795018116150335304	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_2.c.o	135391e41a74b1f1
+94247	95724	1795018118237306045	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libjpg_3.c.o	78d29db7b0965f31
+30721	96452	1795018054712261022	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_4.cpp.o	60d57640ca7479fd
+96452	100708	1795018120442275132	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dec.c.o	fca6cf603587852e
+29072	101197	1795018053062286269	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_3.cpp.o	fda3d6e33a41983e
+95724	102642	1795018119714285339	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libpng.c.o	1b75a426495b3c4f
+102643	104369	1795018126633188338	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_sse41.c.o	f28fbb28040f8dd6
+101199	105649	1795018125189208582	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec_avx2.c.o	868f6ea37034ebc8
+100708	106874	1795018124698215466	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_dec.c.o	224d8e67b4c12d3d
+104369	106973	1795018128359164141	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc.c.o	8dc1194437036dc5
+106882	108102	1795018130872128910	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_sse41.c.o	2aa5adaf277d660b
+108104	108681	1795018132094111778	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_sharpyuv.c.o	81897d721f7bfc4
+105650	108847	1795018129640146182	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_dsp_enc_avx2.c.o	80c092c3528d3cee
+108681	111270	1795018132671103689	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_utils.c.o	10506a2dd248c62b
+36536	111933	1795018060527172047	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_gui_basics/juce_gui_basics_5.cpp.o	9d9735c5132ade9d
+106973	112561	1795018130964127620	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_libwebp_enc.c.o	bc03d4e19a671f86
+112561	112642	1795018136552049280	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_CompilationTime.cpp.o	63e87efea1833b45
+112642	114534	1795018136632048158	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core_zlib.c.o	9c24f347a8aac158
+108847	118318	1795018132837101362	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_lunasvg.c.o	21c1f156f40a4824
+114535	125762	1795018138525021619	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_data_structures/juce_data_structures.cpp.o	2e3a27eb1c445a54
+125762	125860	1795018149751864224	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_ara.cpp.o	6f8d42a0d2e7644a
+125860	125956	1795018149849862850	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless_lv2_libs.cpp.o	e695c179b8e50c2f
+111270	139290	1795018135261067379	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_events/juce_events.cpp.o	19c114d16bb0f08
+125956	155743	1795018149945861504	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_basics/juce_audio_basics.cpp.o	3e3c0dfc1cc0277a
+118318	160402	1795018142307968584	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_processors_headless/juce_audio_processors_headless.cpp.o	83c359b80dde4dd
+160403	162299	1795018184393384538	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_1.c.o	ee7c8cbd0f82a8ac
+111935	164621	1795018135926058056	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_core/juce_core.cpp.o	ee5e749735c704d9
+164623	165171	1795018188614327136	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_ogg.c.o	1f553a339c07b278
+48562	167868	1795018072551988052	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics.cpp.o	c78514bea9b5b05d
+162299	168451	1795018186289358754	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_flac_2.c.o	b15e54e85a623e90
+167868	173029	1795018191859283007	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opusfile.c.o	2929911e4e71441e
+165171	178697	1795018189161319697	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats_opus.c.o	c2559917a6221af6
+178697	178930	1795018202687135757	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	83d6015d0a916918
+178930	179164	1795018202920132588	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	bff4c3dbb292abd1
+179165	179295	1795018203155129392	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	a7d1479ef1480352
+179295	179756	1795018203286127611	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	c0ed7bb179178c9a
+139304	189374	1795018163293674373	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_utils/juce_audio_utils.cpp.o	1a80f3b0420861f4
+189374	189476	1795018213363990559	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	59661282e3552623
+189476	189574	1795018213465989172	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	14fcba7581927f7e
+189587	189776	1795018213578987635	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	53aa353c1ad9fc62
+189776	189945	1795018213765985092	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX.cpp.o	c039ef3304214a3d
+189947	190040	1795018213937982753	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_AAX_utils.cpp.o	57403280ffc1bad7
+190040	190161	1795018214029981502	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_ARA.cpp.o	ec4e9733cfe355a9
+190162	190261	1795018214151979843	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_LV2.cpp.o	6ec8c1b475218924
+190261	190380	1795018214250978497	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	4de6fd538ec2ebc0
+190381	190516	1795018214370976865	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Unity.cpp.o	353242ecb7be5c5
+190516	190595	1795018214505975029	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST2.cpp.o	caf466f87ac88272
+155743	194729	1795018179732447923	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_formats/juce_audio_formats.cpp.o	d1af5ea27ee7feb4
+179756	211473	1795018203748121328	CMakeFiles/HaloEngine_Standalone.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_Standalone.cpp.o	7517e2f92ec8142d
+173029	213906	1795018197019212836	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_dsp/juce_dsp.cpp.o	65ce049037fba188
+168451	221770	1795018192441275092	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_devices/juce_audio_devices.cpp.o	29286d63930293f7
+190595	231207	1795018214584973955	CMakeFiles/HaloEngine_VST3.dir/home/shauryaj/AudioDev/JUCE/modules/juce_audio_plugin_client/juce_audio_plugin_client_VST3.cpp.o	7d9c394494b7f04d
+11	142	1795018423604734152	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+163	332	1795018423756732808	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+163	332	1795018423756732808	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+161	56102	1795018423755732817	CMakeFiles/HaloEngine.dir/home/shauryaj/AudioDev/JUCE/modules/juce_graphics/juce_graphics_Harfbuzz.cpp.o	6432f20a229a83dd
+56102	60054	1795018479696141407	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+60054	65687	1795018483648099078	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+60054	65909	1795018483648887810	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+6	73	1795018598764940571	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+85	14114	1795018598843939781	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+14114	14192	1795018612872799399	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+14114	14192	1795018612872799399	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+85	14542	1795018598845322821	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+14542	18543	1795018613300795117	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+18543	24005	1795018617301755081	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+18544	24391	1795018617303755061	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+5	75	1795018659887358386	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+85	172	1795018659967357663	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+85	172	1795018659967357663	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+85	5492	1795018659968357654	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+172	5861	1795018660054356877	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+6	73	1795019277531525796	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+83	13200	1795019277608525047	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+13202	13285	1795019290728397452	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+13202	13285	1795019290728397452	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+83	13971	1795019277609851274	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+13971	18091	1795019291497389973	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+18091	23781	1795019295617349906	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+18092	24059	1795019295618349896	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+5	76	1795019470234684087	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+88	171	1795019470316683329	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+88	171	1795019470316683329	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+87	12232	1795019470315683338	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+12232	16152	1795019482460570980	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+16152	21353	1795019486380534714	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+16152	21725	1795019486382340411	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+6	74	1795019521582209045	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+85	160	1795019521661208314	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+85	160	1795019521661208314	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+86	5400	1795019521662208305	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+160	5773	1795019521736207620	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+5	72	1795019594835531340	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+84	153	1795019594914530609	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+84	153	1795019594914530609	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+83	11785	1795019594913530619	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+11786	15782	1795019606616422349	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+15782	21124	1795019610613385371	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+15783	21463	1795019610614385362	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+17	151	1795019674581789404	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+171	291	1795019674734787944	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+171	291	1795019674734787944	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+169	12541	1795019674732787963	CMakeFiles/HaloEngine.dir/Source/PluginProcessor.cpp.o	49a29d4a6417c4f1
+12541	16485	1795019687104669875	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+16485	21745	1795019691048632231	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+16485	22098	1795019691050130282	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+9	119	1795019831025296177	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+136	326	1795019831151294975	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+136	326	1795019831151294975	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+135	13681	1795019831150294984	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+13682	17721	1795019844697165681	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+17722	23365	1795019848737127121	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+17723	23697	1795019848739127102	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+6	77	1795019890040732885	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+88	170	1795019890122732102	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+88	170	1795019890122732102	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+87	13128	1795019890121732112	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+13128	17181	1795019903163607629	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+17181	22716	1795019907215568954	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+17181	23039	1795019907217054450	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+11	107	1795019984521816658	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+122	224	1795019984633936368	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+122	224	1795019984633936368	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+121	14215	1795019984632815573	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+14215	20269	1795019998725677855	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+20270	30093	1795020004780618684	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
+20271	30797	1795020004782618665	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+6	75	1795020086464820448	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/cmake.verify_globs	17d07824487757f2
+85	155	1795020086545395858	CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+85	155	1795020086545395858	/home/shauryaj/AudioDev/HaloEngine/build/CMakeFiles/HaloEngine_vst3_helper	1136c152a4514694
+85	13583	1795020086543819676	CMakeFiles/HaloEngine.dir/Source/PluginEditor.cpp.o	ead7df588288b070
+13586	19443	1795020100044687743	HaloEngine_artefacts/Debug/libHalo Ambient Engine_SharedCode.a	7398a3d6002eebe9
+19444	29608	1795020105902630498	HaloEngine_artefacts/Debug/VST3/Halo Ambient Engine.vst3/Contents/x86_64-linux/Halo Ambient Engine.so	fb873f96a5877579
+19443	29673	1795020105901630508	HaloEngine_artefacts/Debug/Standalone/Halo Ambient Engine	cf50fb688a7083d4
