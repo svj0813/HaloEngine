@@ -62,6 +62,8 @@ public:
         shimWriteIdx = 0;
         shimPhaseOct = 0.0f;
         shimPhaseFifth = 0.0f;
+        shimToneL = 0.0f;
+        shimToneR = 0.0f;
         sideLowState = 0.0f;
     }
 
@@ -82,6 +84,8 @@ public:
         }
         std::fill (shimBufL.begin(), shimBufL.end(), 0.0f);
         std::fill (shimBufR.begin(), shimBufR.end(), 0.0f);
+        shimToneL = 0.0f;
+        shimToneR = 0.0f;
         sideLowState = 0.0f;
     }
 
@@ -140,8 +144,14 @@ public:
         shimPhaseFifth += 1.9966f / static_cast<float> (shimLen);
         if (shimPhaseFifth >= 1.0f) shimPhaseFifth -= 1.0f;
 
-        float rawShimL = (octL * 0.72f + fifthL * 0.28f) * shimmer * 0.62f;
-        float rawShimR = (octR * 0.72f + fifthR * 0.28f) * shimmer * 0.62f;
+        // Tape-warm shimmer: roll off upper partials before they re-enter the feedback loop.
+        const float shimHfCoeff = juce::jlimit (0.12f, 0.48f, 0.46f - highDamp * 0.26f);
+        const float rawShimLIn = (octL * 0.72f + fifthL * 0.28f) * shimmer * 0.54f;
+        const float rawShimRIn = (octR * 0.72f + fifthR * 0.28f) * shimmer * 0.54f;
+        shimToneL += shimHfCoeff * (rawShimLIn - shimToneL);
+        shimToneR += shimHfCoeff * (rawShimRIn - shimToneR);
+        float rawShimL = shimToneL;
+        float rawShimR = shimToneR;
         float shimMid  = 0.5f * (rawShimL + rawShimR);
         float shimSide = 0.5f * (rawShimL - rawShimR);
         float bloom    = 0.70f + 0.90f * juce::jlimit (0.0f, 1.0f, width);
@@ -198,7 +208,12 @@ public:
         // 5. Feedback Damping, Low-Cut Mud Removal, Analog Tape Saturation & Write Back
         // Decay curve mapped smoothly from medium hall (0.72) up to near-infinite bloom (0.985)
         float fbGain = 0.68f + std::pow (juce::jlimit (0.0f, 1.0f, decay), 0.65f) * 0.305f;
-        float dampCoeff = juce::jlimit (0.08f, 0.88f, 0.16f + highDamp * 0.68f);
+        // Lower one-pole coefficient = darker tail. DAMP now removes highs decisively,
+        // and long decays darken progressively as energy circulates in the tank.
+        const float dampNorm = juce::jlimit (0.0f, 1.0f, highDamp);
+        float dampCoeff = juce::jlimit (0.025f, 0.55f,
+                                        0.52f * std::exp (-2.6f * dampNorm)
+                                        * (1.0f - 0.35f * juce::jlimit (0.0f, 1.0f, decay)));
 
         float sumL = 0.0f;
         float sumR = 0.0f;
@@ -218,8 +233,8 @@ public:
             float saturated = std::tanh (cleanTail * 1.15f) / 1.15f;
 
             // Inject stereo input + shimmer into alternating FDN channels
-            float inject = (c % 2 == 0) ? (diffL * 0.35f + shimSigL * 0.42f)
-                                        : (diffR * 0.35f + shimSigR * 0.42f);
+            float inject = (c % 2 == 0) ? (diffL * 0.35f + shimSigL * 0.34f)
+                                        : (diffR * 0.35f + shimSigR * 0.34f);
 
             auto& buf = fdnBuffers[static_cast<size_t> (c)];
             const int bSize = static_cast<int> (buf.size());
@@ -306,5 +321,7 @@ private:
 
     float lastFeedbackL = 0.0f;
     float lastFeedbackR = 0.0f;
+    float shimToneL = 0.0f;
+    float shimToneR = 0.0f;
     float sideLowState = 0.0f;
 };

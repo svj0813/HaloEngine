@@ -37,6 +37,13 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    // Called from the editor (and internal state restore) to request a click-free
+    // constant-power master transition fade of 120-180 ms.
+    void triggerPresetTransition() noexcept
+    {
+        presetTransitionRequested.store (true, std::memory_order_release);
+    }
+
     juce::AudioProcessorValueTreeState apvts;
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 
@@ -122,6 +129,10 @@ private:
     size_t activeDroneBank = 0;
     float dronePowerEnv = 1.0f;
     float swellEnv = 0.0f;
+
+    std::atomic<bool> presetTransitionRequested { false };
+    int transitionSamplesRemaining = 0;
+    int transitionTotalSamples = 0;
 
     struct MidiVoice
     {

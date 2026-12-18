@@ -52,6 +52,7 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     initPresetButton.onClick = [this]
     {
         HaloPresetBank::loadInitSawPatch (audioProcessor.apvts);
+        audioProcessor.triggerPresetTransition();
         presetSelector.setText ("INIT // RAW SAW", juce::dontSendNotification);
         packBrowser.setSelectedPresetIndex (-1);
         morphPad.repaint();
@@ -161,6 +162,7 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     prevSongButton.onClick = [this]
     {
         int pIdx = setlistManager.triggerSlot (setlistManager.getCurrentSlotIndex() - 1, audioProcessor.apvts);
+        audioProcessor.triggerPresetTransition();
         currentPresetIdx = pIdx;
         presetSelector.setSelectedId (pIdx + 1, juce::dontSendNotification);
         packBrowser.setSelectedPresetIndex (pIdx);
@@ -169,6 +171,7 @@ PluginEditor::PluginEditor (HaloEngineAudioProcessor& p)
     nextSongButton.onClick = [this]
     {
         int pIdx = setlistManager.triggerSlot (setlistManager.getCurrentSlotIndex() + 1, audioProcessor.apvts);
+        audioProcessor.triggerPresetTransition();
         currentPresetIdx = pIdx;
         presetSelector.setSelectedId (pIdx + 1, juce::dontSendNotification);
         packBrowser.setSelectedPresetIndex (pIdx);
@@ -366,6 +369,7 @@ void PluginEditor::loadPresetIndex (int newIndex)
     presetSelector.setSelectedId (currentPresetIdx + 1, juce::dontSendNotification);
     packBrowser.setSelectedPresetIndex (currentPresetIdx);
     HaloPresetBank::applyPreset (audioProcessor.apvts, currentPresetIdx);
+    audioProcessor.triggerPresetTransition();
     morphPad.repaint();
 }
 
